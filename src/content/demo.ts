@@ -1,286 +1,147 @@
 /**
- * Démo interactive : plans (géométrie SVG, viewBox 600×420) et scènes.
- * Repris du prototype avf.v1 (plan maison + commerce).
+ * Démo « pavé de verre » : un pavé de commande Loxone (Touch Pure Flex) et la pièce qu'il pilote.
+ * Textes, états de la pièce, scénarios et journée du mode Auto.
  */
 
-export interface Point {
-  x: number;
-  y: number;
+/** 0 éteinte · 1 vive · 2 tamisée */
+export type LightLevel = 0 | 1 | 2;
+export type Sound = "off" | "music" | "film";
+
+export interface RoomState {
+  light: LightLevel;
+  /** Ombrages baissés, de 0 (ouverts) à 100 (fermés) */
+  shade: number;
+  sound: Sound;
+  tv: boolean;
 }
 
-export interface Room {
-  id: string;
-  name: string;
-  /** Étiquette affichée sur le plan si le nom est trop long */
-  short?: string;
-  /** Zone cliquable */
-  area: { x: number; y: number; w: number; h: number };
-  /** Halo de lumière */
-  pool: { cx: number; cy: number; rx: number; ry: number };
-  bulbs: (Point & { r?: number })[];
-  label: Point;
-  /** Position de la température ; absente = pas de régulation affichée */
-  temp?: Point;
-  /** Anneau d'alarme (détecteur) */
-  alarm?: Point & { r: number };
-}
+export type KeyId = "lumiere" | "musique" | "tele" | "auto" | "cinema" | "nuit";
+export type Scenario = "cinema" | "nuit";
 
-export interface Scene {
-  id: string;
+export interface Moment {
+  time: string;
+  /** Heure décimale, pour placer le soleil */
+  hour: number;
+  short: string;
   label: string;
-  lights: string[];
-  /** 0 = stores ouverts, 1 = fermés */
-  blinds: number;
-  /** Soleil dehors : la lumière du jour entre par les fenêtres non ombragées */
-  daylight: boolean;
-  temps: Record<string, number>;
-  alarm: boolean;
-  story: string;
+  with: string;
+  without: string;
+  room: RoomState;
 }
 
-export interface FloorPlan {
-  id: string;
-  label: string;
-  description: string;
-  rooms: Room[];
-  windows: { x: number; y: number; w: number; h: number }[];
-  walls: string;
-  partitions: string;
-  /** Tracés pointillés (portes, limites) */
-  dashed: { d: string; dash: string; opacity?: number }[];
-  /** Pièce affichée dans le résumé « Chauffage » */
-  heatRoom: string;
-  initialScene: string;
-  scenes: Scene[];
-}
+export const initialRoom: RoomState = { light: 1, shade: 0, sound: "off", tv: false };
 
-export const plans: FloorPlan[] = [
-  {
-    id: "maison",
-    label: "Maison",
-    description: "Plan d'une maison de cinq pièces montrant l'état des lumières, des stores et du chauffage.",
-    rooms: [
-      {
-        id: "sejour",
-        name: "Séjour",
-        area: { x: 20, y: 20, w: 320, h: 230 },
-        pool: { cx: 180, cy: 135, rx: 170, ry: 125 },
-        bulbs: [{ x: 180, y: 135 }],
-        label: { x: 36, y: 232 },
-        temp: { x: 270, y: 232 },
-      },
-      {
-        id: "cuisine",
-        name: "Cuisine",
-        area: { x: 340, y: 20, w: 240, h: 180 },
-        pool: { cx: 460, cy: 110, rx: 130, ry: 100 },
-        bulbs: [{ x: 460, y: 110 }],
-        label: { x: 356, y: 184 },
-        temp: { x: 510, y: 184 },
-      },
-      {
-        id: "chambre",
-        name: "Chambre",
-        area: { x: 340, y: 200, w: 240, h: 200 },
-        pool: { cx: 460, cy: 300, rx: 130, ry: 110 },
-        bulbs: [{ x: 460, y: 300 }],
-        label: { x: 356, y: 384 },
-        temp: { x: 510, y: 384 },
-      },
-      {
-        id: "sdb",
-        name: "Salle de bain",
-        short: "Bains",
-        area: { x: 180, y: 250, w: 160, h: 150 },
-        pool: { cx: 260, cy: 325, rx: 90, ry: 85 },
-        bulbs: [{ x: 260, y: 325 }],
-        label: { x: 194, y: 384 },
-        temp: { x: 272, y: 384 },
-      },
-      {
-        id: "entree",
-        name: "Entrée",
-        area: { x: 20, y: 250, w: 160, h: 150 },
-        pool: { cx: 100, cy: 325, rx: 90, ry: 85 },
-        bulbs: [{ x: 100, y: 325 }],
-        label: { x: 36, y: 384 },
-        alarm: { x: 100, y: 325, r: 22 },
-      },
-    ],
-    windows: [
-      { x: 70, y: 14, w: 200, h: 14 },
-      { x: 400, y: 14, w: 120, h: 14 },
-      { x: 572, y: 250, w: 14, h: 110 },
-      { x: 14, y: 60, w: 14, h: 140 },
-    ],
-    walls: "M20 20 H70 M270 20 H400 M520 20 H580 V250 M580 360 V400 H20 V200 M20 60 V20",
-    partitions:
-      "M340 20 V140 M340 180 V250 M340 300 V400 M340 200 H420 M470 200 H580 M20 250 H60 M110 250 H340 M180 250 V300 M180 345 V400",
-    dashed: [{ d: "M60 400 A44 44 0 0 1 104 356", dash: "3 3" }],
-    heatRoom: "sejour",
-    initialScene: "soiree",
-    scenes: [
-      {
-        id: "matin",
-        label: "Matin",
-        lights: ["cuisine", "sdb"],
-        blinds: 0,
-        daylight: true,
-        temps: { sejour: 21, cuisine: 20, chambre: 19, sdb: 23 },
-        alarm: false,
-        story: "6 h 45 : la salle de bain est déjà chaude, les stores s'ouvrent et la cuisine s'éclaire doucement.",
-      },
-      {
-        id: "depart",
-        label: "Je pars",
-        lights: [],
-        blinds: 0.6,
-        daylight: true,
-        temps: { sejour: 17, cuisine: 17, chambre: 17, sdb: 17 },
-        alarm: true,
-        story:
-          "Un appui sur le Touch de l'entrée : tout s'éteint, le chauffage passe en éco, les stores ombragent et l'alarme s'arme.",
-      },
-      {
-        id: "soiree",
-        label: "Soirée",
-        lights: ["sejour", "cuisine", "entree"],
-        blinds: 1,
-        daylight: false,
-        temps: { sejour: 21.5, cuisine: 21, chambre: 19, sdb: 22 },
-        alarm: false,
-        story: "À la tombée du jour, les stores descendent et le séjour passe en lumière chaude.",
-      },
-      {
-        id: "nuit",
-        label: "Nuit",
-        lights: [],
-        blinds: 1,
-        daylight: false,
-        temps: { sejour: 18, cuisine: 17, chambre: 18, sdb: 19 },
-        alarm: true,
-        story:
-          "Bonne nuit : toutes les lumières s'éteignent, la maison baisse le chauffage et surveille portes et fenêtres.",
-      },
-    ],
-  },
-  {
-    id: "commerce",
-    label: "Commerce",
-    description: "Plan d'un commerce avec surface de vente, vitrine, réserve, bureau et sanitaires.",
-    rooms: [
-      {
-        id: "vente",
-        name: "Surface de vente",
-        area: { x: 20, y: 20, w: 380, h: 300 },
-        pool: { cx: 210, cy: 165, rx: 190, ry: 150 },
-        bulbs: [
-          { x: 130, y: 165 },
-          { x: 290, y: 165 },
-        ],
-        label: { x: 36, y: 304 },
-        temp: { x: 334, y: 304 },
-      },
-      {
-        id: "vitrine",
-        name: "Vitrine",
-        area: { x: 20, y: 320, w: 380, h: 80 },
-        pool: { cx: 190, cy: 362, rx: 185, ry: 55 },
-        bulbs: [
-          { x: 110, y: 360, r: 6 },
-          { x: 200, y: 360, r: 6 },
-          { x: 290, y: 360, r: 6 },
-        ],
-        label: { x: 36, y: 384 },
-        alarm: { x: 372, y: 374, r: 16 },
-      },
-      {
-        id: "reserve",
-        name: "Réserve",
-        area: { x: 400, y: 20, w: 180, h: 180 },
-        pool: { cx: 490, cy: 105, rx: 100, ry: 95 },
-        bulbs: [{ x: 490, y: 105 }],
-        label: { x: 416, y: 184 },
-        temp: { x: 518, y: 184 },
-      },
-      {
-        id: "bureau",
-        name: "Bureau",
-        area: { x: 400, y: 200, w: 180, h: 130 },
-        pool: { cx: 490, cy: 262, rx: 100, ry: 70 },
-        bulbs: [{ x: 490, y: 258 }],
-        label: { x: 416, y: 316 },
-        temp: { x: 518, y: 316 },
-      },
-      {
-        id: "sanitaires",
-        name: "Sanitaires",
-        area: { x: 400, y: 330, w: 180, h: 70 },
-        pool: { cx: 490, cy: 365, rx: 95, ry: 40 },
-        bulbs: [{ x: 545, y: 362, r: 6 }],
-        label: { x: 416, y: 384 },
-      },
-    ],
-    windows: [
-      { x: 120, y: 14, w: 180, h: 14 },
-      { x: 40, y: 392, w: 300, h: 14 },
-      { x: 572, y: 220, w: 14, h: 90 },
-    ],
-    walls: "M120 20 H20 V400 H40 M340 400 H350 M395 400 H580 V310 M580 220 V20 H300",
-    partitions: "M400 20 V140 M400 180 V240 M400 280 V400 M400 200 H580 M400 330 H470 M520 330 H580",
-    dashed: [
-      { d: "M20 320 H400", dash: "2 5", opacity: 0.5 },
-      { d: "M350 400 A45 45 0 0 1 395 355", dash: "3 3" },
-    ],
-    heatRoom: "vente",
-    initialScene: "ouverture",
-    scenes: [
-      {
-        id: "ouverture",
-        label: "Ouverture",
-        lights: ["vente", "vitrine", "bureau"],
-        blinds: 0,
-        daylight: true,
-        temps: { vente: 20, reserve: 16, bureau: 21 },
-        alarm: false,
-        story:
-          "8 h 45 : le badge du premier employé désarme l'alarme, la boutique s'éclaire et le chauffage est déjà à température.",
-      },
-      {
-        id: "journee",
-        label: "Journée",
-        lights: ["vente", "vitrine"],
-        blinds: 0.5,
-        daylight: true,
-        temps: { vente: 20, reserve: 16, bureau: 21 },
-        alarm: false,
-        story:
-          "Plein soleil : les stores ombragent la vitrine sans cacher les produits, l'éclairage s'ajuste à la lumière du jour.",
-      },
-      {
-        id: "fermeture",
-        label: "Fermeture",
-        lights: ["vitrine"],
-        blinds: 0,
-        daylight: false,
-        temps: { vente: 16, reserve: 15, bureau: 16 },
-        alarm: true,
-        story: "19 h : un badge en sortant. Tout s'éteint sauf la vitrine, allumée jusqu'à 22 h, et l'alarme s'arme.",
-      },
-      {
-        id: "nuit",
-        label: "Nuit",
-        lights: [],
-        blinds: 1,
-        daylight: false,
-        temps: { vente: 15, reserve: 14, bureau: 15 },
-        alarm: true,
-        story:
-          "La nuit, la vitrine s'éteint et les stores se ferment. En cas d'intrusion, l'alerte arrive sur votre téléphone.",
-      },
-    ],
-  },
-];
+export const scenarios: Record<Scenario, RoomState> = {
+  cinema: { light: 2, shade: 100, sound: "film", tv: true },
+  nuit: { light: 0, shade: 100, sound: "off", tv: false },
+};
 
-/** « 21,5° » ; formatage manuel pour un rendu identique sous Node (pré-rendu) et dans le navigateur */
-export const formatTemp = (t: number): string => `${String(Math.round(t * 10) / 10).replace(".", ",")}°`;
+/** Pictogrammes gravés (tracés 24×24) */
+export const keyIcons: Record<KeyId, string> = {
+  lumiere: "M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2v1h6v-1c0-.4.2-.9.6-1.2A6 6 0 0 0 12 3zM9.5 19h5M10.5 21.5h3",
+  musique:
+    "M9 17.5v-12l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
+  tele: "M3 5h18v12H3zM8 21h8M12 17v4",
+  auto: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3M17.6 3.2V7h-3.8M12 8.2v4l2.6 1.6",
+  cinema: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l6-3.5z",
+  nuit: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+};
+
+export const demo = {
+  head: {
+    eyebrow: "La démonstration",
+    title: "Touchez un bouton : la maison répond.",
+    lead: "Voici ce que vous verrez chez vous : un pavé de verre au mur, et la pièce qui suit.",
+  },
+  place: "Au mur",
+  name: "Un pavé de verre, gravé pour vous",
+  text: "Vous choisissez les pictogrammes et ce que chacun commande : une lampe, la musique, un scénario.",
+  hint: "Touchez Auto : la maison déroule sa journée toute seule. Ou prenez la main : un appui sur une flèche envoie les ombrages jusqu'au bout, le doigt maintenu les arrête où vous voulez.",
+  note: "Exemple de disposition. Chez Loxone, ce pavé s'appelle le Touch Pure Flex : verre trempé, jusqu'à douze touches, plus de deux cents pictogrammes au choix.",
+  padLabel: "Pavé de commande de démonstration",
+  sceneLabel:
+    "Séjour dessiné : une baie vitrée et ses ombrages, un canapé, une télé, une barre de son et deux haut-parleurs. Il réagit aux touches du pavé.",
+  display: "21,5 °C",
+  keys: [
+    { id: "lumiere", label: "Lumière", name: "Lumière : changer d'ambiance" },
+    { id: "musique", label: "Musique", name: "Musique : lancer ou arrêter" },
+    { id: "tele", label: "Télé", name: "Télé : allumer ou éteindre" },
+    { id: "auto", label: "Auto", name: "Mode Auto : la journée se déroule toute seule" },
+    { id: "cinema", label: "Cinéma", name: "Scénario Cinéma" },
+    { id: "nuit", label: "Nuit", name: "Scénario Nuit" },
+  ] satisfies { id: KeyId; label: string; name: string }[],
+  shades: {
+    up: "Monter les ombrages. Un appui : jusqu'en haut. Doigt maintenu : ils s'arrêtent quand vous relâchez",
+    down: "Descendre les ombrages. Un appui : jusqu'en bas. Doigt maintenu : ils s'arrêtent quand vous relâchez",
+    slider: "Position des ombrages",
+    value: "{n} % baissés",
+  },
+  moments: [
+    {
+      time: "06:45",
+      hour: 6.75,
+      short: "Matin",
+      label: "Le matin",
+      with: "Les ombrages s'ouvrent avec le jour, la lumière monte en douceur et la musique démarre.",
+      without: "Sans domotique : vous ouvrez les ombrages un à un.",
+      room: { light: 2, shade: 0, sound: "music", tv: false },
+    },
+    {
+      time: "07:50",
+      hour: 7.83,
+      short: "Départ",
+      label: "Le départ",
+      with: "Vous partez. Une seule touche près de la porte : tout s'éteint.",
+      without: "Sans domotique : vous faites le tour de la maison, pièce par pièce.",
+      room: { light: 0, shade: 0, sound: "off", tv: false },
+    },
+    {
+      time: "13:30",
+      hour: 13.5,
+      short: "Soleil",
+      label: "En plein soleil",
+      with: "Les ombrages se baissent côté soleil : la pièce reste fraîche.",
+      without: "Sans domotique : le soleil chauffe la pièce tout l'après-midi.",
+      room: { light: 0, shade: 70, sound: "off", tv: false },
+    },
+    {
+      time: "18:15",
+      hour: 18.25,
+      short: "Retour",
+      label: "Le retour",
+      with: "La lumière s'allume à votre arrivée et la musique reprend.",
+      without: "Sans domotique : vous rentrez dans une maison sombre.",
+      room: { light: 1, shade: 0, sound: "music", tv: false },
+    },
+    {
+      time: "22:45",
+      hour: 22.75,
+      short: "Nuit",
+      label: "La nuit",
+      with: "Une seule touche au chevet : tout s'éteint, les ombrages se ferment, la maison passe en mode nuit.",
+      without: "Sans domotique : vous refaites le tour pour tout éteindre.",
+      room: { light: 0, shade: 100, sound: "off", tv: false },
+    },
+  ] satisfies Moment[],
+  messages: {
+    light: ["La lumière s'éteint.", "La lumière passe en vif.", "La lumière se tamise."],
+    musicOn: "La musique démarre.",
+    musicOff: "La musique s'arrête.",
+    tvOn: "La télé s'allume.",
+    tvOff: "La télé s'éteint.",
+    shadesOpen: "Les ombrages sont ouverts.",
+    shadesClosed: "Les ombrages sont fermés.",
+    shadesAt: "Les ombrages sont baissés à {n} %.",
+    cinema:
+      "Scénario Cinéma : la lumière se tamise, les ombrages se ferment, la télé s'allume et le son du film remplit la pièce.",
+    nuit: "Scénario Nuit : tout s'éteint et les ombrages se ferment.",
+    autoEnd: "Fin de la journée : deux touches en tout, la maison a fait le reste. Touchez Auto pour la revoir.",
+    autoStop: "Mode Auto arrêté.",
+    takeOver: "Vous reprenez la main.",
+  },
+  readout: { light: "Lumière", shades: "Ombrages", sound: "Haut-parleurs", tv: "Télé" },
+  lightStates: ["Éteinte", "Vive", "Tamisée"],
+  shadeStates: { open: "Ouverts", closed: "Fermés", partial: "Baissés à {n} %" },
+  soundStates: { off: "À l'arrêt", music: "Musique", film: "Son du film" } satisfies Record<Sound, string>,
+  tvStates: ["Éteinte", "Allumée"],
+};

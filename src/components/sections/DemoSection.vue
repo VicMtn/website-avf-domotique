@@ -1,134 +1,99 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import FloorPlanSvg from "@/components/demo/FloorPlanSvg.vue";
+import { computed } from "vue";
+import GlassPad from "@/components/demo/GlassPad.vue";
+import RoomScene from "@/components/demo/RoomScene.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import { formatTemp, plans, type Scene } from "@/content/demo";
+import { demo } from "@/content/demo";
+import { useRoomDemo } from "@/composables/useRoomDemo";
 
-const planId = ref(plans[0]!.id);
-const plan = computed(() => plans.find((p) => p.id === planId.value) ?? plans[0]!);
+const room = useRoomDemo();
+const { light, shade, shadeLabel, sound, tv, film, scenario, moment, last, presses, adjusting, showPosition, message } =
+  room;
 
-/** Scène active ; null dès qu'une lumière est changée à la main */
-const sceneId = ref<string | null>(null);
-const lights = ref<Set<string>>(new Set());
-const blinds = ref(0);
-const daylight = ref(false);
-const temps = ref<Record<string, number>>({});
-const alarm = ref(false);
-const story = ref("");
-
-function applyScene(scene: Scene) {
-  sceneId.value = scene.id;
-  lights.value = new Set(scene.lights);
-  blinds.value = scene.blinds;
-  daylight.value = scene.daylight;
-  temps.value = { ...scene.temps };
-  alarm.value = scene.alarm;
-  story.value = scene.story;
-}
-
-function selectPlan(id: string) {
-  planId.value = id;
-  const p = plan.value;
-  applyScene(p.scenes.find((s) => s.id === p.initialScene) ?? p.scenes[0]!);
-}
-
-function toggleRoom(roomId: string) {
-  const next = new Set(lights.value);
-  const on = !next.has(roomId);
-  if (on) next.add(roomId);
-  else next.delete(roomId);
-  lights.value = next;
-  sceneId.value = null;
-  const name = plan.value.rooms.find((r) => r.id === roomId)?.name ?? "";
-  story.value = `${name} : lumière ${on ? "allumée" : "éteinte"} d'un simple appui, comme sur un interrupteur Loxone Touch.`;
-}
-
-selectPlan(planId.value);
-
-const status = computed(() => {
-  const n = lights.value.size;
-  const heatRoom = plan.value.rooms.find((r) => r.id === plan.value.heatRoom);
-  return [
-    {
-      label: "Lumières",
-      value: n === 0 ? "Toutes éteintes" : `${n} pièce${n > 1 ? "s" : ""} allumée${n > 1 ? "s" : ""}`,
-    },
-    {
-      label: "Stores",
-      value:
-        blinds.value === 0 ? "Ouverts" : blinds.value === 1 ? "Fermés" : `Fermés à ${Math.round(blinds.value * 100)} %`,
-    },
-    { label: "Chauffage", value: `${heatRoom?.name ?? ""} ${formatTemp(temps.value[plan.value.heatRoom] ?? 20)}` },
-    { label: "Alarme", value: alarm.value ? "Armée" : "Désarmée" },
-  ];
-});
+/** Fond de la pièce : pénombre lumière éteinte, blanc en lumière vive, chaud en lumière tamisée */
+const roomTone = ["bg-base-300", "bg-base-100", "bg-[color-mix(in_oklab,var(--color-glow)_16%,var(--color-base-100))]"];
+const clock = computed(() => (moment.value ? `${moment.value.time} ${moment.value.short}` : null));
 </script>
 
 <template>
-  <section id="demo" class="bg-base-200 py-24 lg:py-32" aria-labelledby="demo-title">
+  <section id="demo" class="bg-base-200 band-pad" aria-labelledby="demo-title">
     <div class="wrap">
-      <SectionHeader
-        id="demo-title"
-        eyebrow="Démo"
-        title="Voyez le bâtiment réagir."
-        lead="Choisissez un moment de la journée : lumières, stores, chauffage et alarme changent ensemble. Touchez une pièce pour allumer ou éteindre."
-      />
+      <SectionHeader id="demo-title" :eyebrow="demo.head.eyebrow" :title="demo.head.title" :lead="demo.head.lead" />
 
-      <div v-reveal class="grid gap-6 rounded-box bg-base-100 p-4 sm:p-8 lg:grid-cols-12 lg:gap-10">
-        <div class="lg:col-span-7">
-          <FloorPlanSvg
-            :plan="plan"
-            :lights="lights"
-            :blinds="blinds"
-            :temps="temps"
-            :alarm="alarm"
-            :daylight="daylight"
-            @toggle="toggleRoom"
-          />
-        </div>
-
-        <div class="flex flex-col gap-6 lg:col-span-5">
-          <div role="group" class="tabs tabs-box self-start tabs-sm" aria-label="Type de bâtiment">
-            <button
-              v-for="p in plans"
-              :key="p.id"
-              type="button"
-              class="tab"
-              :class="{ 'tab-active': p.id === planId }"
-              :aria-pressed="p.id === planId"
-              @click="selectPlan(p.id)"
-            >
-              {{ p.label }}
-            </button>
+      <!-- Mobile : intro, pièce, pavé, annonce, états, note. Grand écran : pièce à gauche, pavé à droite. -->
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-(--gap)">
+        <div class="grid gap-5 max-lg:contents lg:col-span-8">
+          <div
+            class="order-2 aspect-16/10 overflow-hidden rounded-box text-ink-2 transition-colors duration-300 ease-(--ease-standard)"
+            :class="roomTone[light]"
+          >
+            <RoomScene
+              :light="light"
+              :shade="shade"
+              :smooth="!adjusting"
+              :sound="sound"
+              :tv="tv"
+              :film="film"
+              :hour="moment?.hour ?? null"
+            />
           </div>
 
-          <div>
-            <p class="text-sm font-medium text-muted">Scénario</p>
-            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2" role="group" aria-label="Scénarios">
-              <button
-                v-for="s in plan.scenes"
-                :key="s.id"
-                type="button"
-                class="btn btn-sm"
-                :class="s.id === sceneId ? 'btn-primary' : 'border-base-300 btn-outline'"
-                :aria-pressed="s.id === sceneId"
-                @click="applyScene(s)"
-              >
-                {{ s.label }}
-              </button>
+          <dl class="order-4 grid grid-cols-2 gap-x-(--gap) gap-y-4 border-t border-rule pt-4 sm:grid-cols-4">
+            <div>
+              <dt class="text-sm text-muted">{{ demo.readout.light }}</dt>
+              <dd class="text-xl">{{ demo.lightStates[light] }}</dd>
             </div>
-          </div>
-
-          <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-field border border-base-300 bg-base-300 text-sm">
-            <div v-for="s in status" :key="s.label" class="bg-base-100 p-3">
-              <dt class="text-muted">{{ s.label }}</dt>
-              <dd class="font-semibold">{{ s.value }}</dd>
+            <div>
+              <dt class="text-sm text-muted">{{ demo.readout.shades }}</dt>
+              <dd class="text-xl tabular-nums">{{ shadeLabel }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted">{{ demo.readout.sound }}</dt>
+              <dd class="text-xl">{{ demo.soundStates[sound] }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted">{{ demo.readout.tv }}</dt>
+              <dd class="text-xl">{{ demo.tvStates[+tv] }}</dd>
             </div>
           </dl>
 
-          <p class="min-h-[4.5em] text-ink-2" aria-live="polite">{{ story }}</p>
+          <p class="order-5 text-sm text-muted lg:max-w-[40rem]">{{ demo.note }}</p>
+        </div>
 
-          <p class="mt-auto text-xs text-muted">Démonstration : aucun appareil réel n'est piloté.</p>
+        <div class="grid gap-6 max-lg:contents lg:col-span-4">
+          <div class="order-1 grid gap-2">
+            <p class="text-sm text-muted">{{ demo.place }}</p>
+            <h3 class="text-title">{{ demo.name }}</h3>
+            <p class="text-ink-2">{{ demo.text }}</p>
+          </div>
+
+          <div class="order-3 grid gap-5">
+            <GlassPad
+              class="max-lg:justify-self-center"
+              :light="light"
+              :shade="shade"
+              :sound="sound"
+              :tv="tv"
+              :scenario="scenario"
+              :clock="clock"
+              :last="last"
+              :presses="presses"
+              :show-position="showPosition"
+              :smooth="!adjusting"
+              @press="room.press"
+              @hold="room.holdShade"
+              @release="room.releaseShade"
+              @travel="room.travelShade"
+              @nudge="room.nudgeShade"
+              @set="room.setShade"
+            />
+            <!-- Annonce : ce que la maison vient de faire (lue par les lecteurs d'écran) -->
+            <div class="grid min-h-44 content-start gap-1.5" :aria-live="adjusting ? 'off' : 'polite'">
+              <p v-if="message.head" class="text-sm font-medium text-amber-deep tabular-nums">{{ message.head }}</p>
+              <p class="text-lead">{{ message.text }}</p>
+              <p v-if="message.aside" class="text-ink-2">{{ message.aside }}</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ Site vitrine d'AVF Domotique Sàrl (Etoy, VD), installateur Loxone. Stack, comma
 - Un commit = un sujet (une section, une page, la charte…). Messages au format conventionnel (`feat:`, `refactor:`, `docs:`…).
 - Avant chaque commit : `npm run lint && npm run typecheck && npm test` doivent passer.
 - Les textes vivent dans `src/content/`, pas en dur dans les composants.
+- Typographie française : espace insécable (U+00A0) avant `: ; ? ! %` et `°C`, après `«` et avant `»`.
 
 ## Refonte V46 (en cours)
 
