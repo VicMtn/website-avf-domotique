@@ -3,3 +3,6 @@ dist
 .vite-ssg-temp
 *.local
 .DS_Store
+
+# Référence locale de la refonte (build V46, médias intégrés)
+AVF-DOMOTIQUE.CH.V*.html
