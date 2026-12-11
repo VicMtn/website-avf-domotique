@@ -1,11 +1,15 @@
 import { reactive } from "vue";
-import { segments, type SegmentId } from "@/content/segments";
 
-/** Profils proposés dans le formulaire : les univers + « autre » */
+/** Type de bâtiment proposé dans le formulaire de contact */
 export const profiles = [
-  ...segments.map((s) => ({ value: s.id as string, label: s.name })),
-  { value: "autre", label: "Architecte, gérance, autre" },
-];
+  { value: "residence", label: "Villa ou appartement" },
+  { value: "commerce", label: "Commerce" },
+  { value: "hotellerie", label: "Bar, restaurant, hôtel" },
+  { value: "entreprise", label: "Bureaux, atelier, halle" },
+  { value: "autre", label: "Architecte ou gérance" },
+] as const;
+
+export type ProfileId = (typeof profiles)[number]["value"];
 
 export const projectTypes = [
   "Construction neuve",
@@ -14,7 +18,7 @@ export const projectTypes = [
   "Maintenance",
 ] as const;
 
-/** Brouillon partagé : choisir un univers dans « Pour qui » pré-sélectionne le profil du formulaire */
+/** Brouillon partagé : une section peut pré-sélectionner le type de bâtiment du formulaire */
 export const contactDraft = reactive({
-  profile: "residence" as SegmentId | "autre",
+  profile: "residence" as ProfileId,
 });

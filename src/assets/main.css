@@ -133,6 +133,10 @@
   p {
     text-wrap: pretty;
   }
+  /* <picture class="contents"> (AppPicture) : seules les <img> comptent dans la grille */
+  source {
+    display: none;
+  }
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
@@ -169,6 +173,26 @@
 }
 @utility gap-cols {
   gap: var(--gap);
+}
+/* Rangée de cartes à faire défiler au doigt (mobile), qui déborde jusqu'aux bords de l'écran */
+@utility swipe {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility swipe-card {
+  flex: none;
+  width: min(82vw, 22rem);
+  scroll-snap-align: start;
 }
 
 @layer components {

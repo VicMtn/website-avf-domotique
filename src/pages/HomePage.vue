@@ -4,9 +4,9 @@ import { usePageMeta } from "@/composables/usePageMeta";
 import { faqPage, localBusiness } from "@/content/structuredData";
 import { site } from "@/content/site";
 import HeroSection from "@/components/sections/HeroSection.vue";
-import SegmentsSection from "@/components/sections/SegmentsSection.vue";
 import DomainsSection from "@/components/sections/DomainsSection.vue";
 import DemoSection from "@/components/sections/DemoSection.vue";
+import ExamplesSection from "@/components/sections/ExamplesSection.vue";
 import BuildSection from "@/components/sections/BuildSection.vue";
 import CommitmentsSection from "@/components/sections/CommitmentsSection.vue";
 import ProcessSection from "@/components/sections/ProcessSection.vue";
@@ -25,9 +25,9 @@ useHead({
 
 <template>
   <HeroSection />
-  <SegmentsSection />
-  <DomainsSection />
   <DemoSection />
+  <DomainsSection />
+  <ExamplesSection />
   <BuildSection />
   <CommitmentsSection />
   <ProcessSection />

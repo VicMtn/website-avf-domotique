@@ -39,7 +39,7 @@ describe("ContactForm", () => {
     await w.find("form").trigger("submit");
     await flushPromises();
     expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Jeanne Exemple", email: "jeanne@example.ch", profile: "Résidences" }),
+      expect.objectContaining({ name: "Jeanne Exemple", email: "jeanne@example.ch", profile: "Villa ou appartement" }),
     );
     expect(w.find("[role=status]").text()).toContain("Merci");
   });
