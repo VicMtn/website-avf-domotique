@@ -1,44 +1,44 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
 
 @plugin "daisyui" {
   themes: false;
 }
 
 /*
- * Palette AVF : voir CHARTE.md (source de vérité).
- * Blanc #FFFFFF · Rouge #D7261E · Ambre #EFA93A · Encre #1C2630 · Ardoise #6B7782
- * Les gris de fond et de trait sont des teintes de l'ardoise sur blanc.
+ * Charte AVF (V46) : voir CHARTE.md, source de vérité.
+ * Nuit #0C1524 · Encre #0E141C · Ambre lumière #F3B763 · Ambre foncé #B8771C
+ * Toute couleur passe par ce fichier et par la charte.
  */
 @plugin "daisyui/theme" {
   name: "avf";
   default: true;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: #ffffff;
-  --color-base-200: #f3f4f5; /* ardoise 8 % */
-  --color-base-300: #e4e7e9; /* ardoise 18 % */
-  --color-base-content: #1c2630; /* encre */
-  --color-primary: #1c2630;
-  --color-primary-content: #ffffff;
-  --color-secondary: #6b7782;
-  --color-secondary-content: #ffffff;
-  /* Rouge : petites surfaces uniquement (lien actif, alerte), jamais en aplat de section */
-  --color-accent: #d7261e;
-  --color-accent-content: #ffffff;
-  --color-neutral: #1c2630;
-  --color-neutral-content: #ffffff;
-  --color-info: #6b7782;
-  --color-info-content: #ffffff;
-  --color-success: #1c2630;
-  --color-success-content: #ffffff;
-  --color-warning: #efa93a;
-  --color-warning-content: #1c2630;
-  --color-error: #d7261e;
-  --color-error-content: #ffffff;
-  --radius-selector: 9999px;
-  --radius-field: 0.75rem;
-  --radius-box: 1.25rem;
+  --color-base-100: #fafbfc;
+  --color-base-200: #f1f3f6;
+  --color-base-300: #e3e7ec;
+  --color-base-content: #0e141c;
+  --color-primary: #0e141c;
+  --color-primary-content: #fafbfc;
+  --color-secondary: #1b2840;
+  --color-secondary-content: #f4f6f9;
+  /* Ambre foncé : traits, puces, aplats avec texte encre. Jamais pour du petit texte sur clair (3,6:1). */
+  --color-accent: #b8771c;
+  --color-accent-content: #0e141c;
+  --color-neutral: #0c1524;
+  --color-neutral-content: #f4f6f9;
+  --color-info: #2f5d8a;
+  --color-info-content: #f4f6f9;
+  --color-success: #1b2840;
+  --color-success-content: #f4f6f9;
+  --color-warning: #f3b763;
+  --color-warning-content: #0e141c;
+  --color-error: #b3261e;
+  --color-error-content: #fafbfc;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -47,48 +47,99 @@
 }
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Ardoise de la palette : icônes, traits, grands textes */
-  --color-slate: #6b7782;
-  /* Ardoise assombrie : petits textes secondaires (contraste AA sur base-200) */
-  --color-muted: #5f6b76;
-  /* Texte courant : encre 65 % + ardoise 35 % */
-  --color-text: #38424d;
-  /* Traits et bordures : ardoise 30 % */
-  --color-line: #d3d6da;
-  /* Ambre : uniquement pour la lumière (lampes, soleil de la démo, favicon) */
-  --color-glow: #efa93a;
-  --container-page: 72rem;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Fonds sombres : héros, bandeaux, pied de page */
+  --color-night: #0c1524;
+  --color-night-2: #1b2840;
+  --color-on-night: #f4f6f9;
+  --color-on-night-2: #c3cad6;
+  --color-rule-night: #334158;
+
+  /* Fonds clairs */
+  --color-ink-2: #434d5b; /* texte courant */
+  --color-muted: #5f6978; /* texte secondaire, légendes */
+  --color-rule: #d6dbe2; /* traits et bordures */
+  --color-field: #7e8794; /* bordures de champs (3:1 minimum) */
+
+  /* Ambre : la lumière (lampes, soleil, point actif), et ses déclinaisons lisibles */
+  --color-glow: #f3b763;
+  --color-amber-deep: #7a4e0c; /* texte ambre sur fond clair */
+  --color-amber-ink: #3b2604; /* texte sur aplat ambre */
+
+  /* Échelle typographique fluide */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-lead--line-height: 1.45;
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-title--line-height: 1.2;
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-section--line-height: 1.05;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display-s--line-height: 1.05;
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-display--line-height: 1;
+
+  --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+}
+
+/* Rythme de mise en page : gouttières et espacements de section, du mobile au large */
+:root {
+  --gutter: 1rem;
+  --gap: 1rem;
+  --section: 4.5rem;
+  --section-s: 3.5rem;
+  --nav-h: 4rem;
+
+  @variant sm {
+    --gutter: 1.5rem;
+    --gap: 2rem;
+    --section: 6rem;
+    --section-s: 5rem;
+  }
+  @variant lg {
+    --gutter: 4rem;
+    --section: 9rem;
+    --section-s: 7.5rem;
+    --nav-h: 4.5rem;
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: calc(var(--nav-h) + 1.5rem);
+    overflow-x: clip;
   }
   body {
-    @apply bg-base-100 font-sans text-base-content antialiased;
-    font-size: 1rem;
-    line-height: 1.6;
-    letter-spacing: -0.005em;
-    font-feature-settings: "cv11", "ss01";
+    @apply bg-base-100 font-sans text-body text-base-content antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
+  /* Titres en graisse légère et serrés : la signature de la charte */
   h1,
   h2,
-  h3,
-  h4 {
-    @apply font-semibold;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+  h3 {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
     text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  h4 {
+    @apply font-medium;
   }
   p {
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid var(--color-base-content);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
     border-radius: 4px;
+  }
+  ::selection {
+    @apply bg-glow text-amber-ink;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -103,47 +154,57 @@
   }
 }
 
+/* Conteneur de page : largeur max, gouttières et zones sûres (encoche) */
+@utility wrap {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+@utility section-pad {
+  padding-block: var(--section);
+}
+@utility band-pad {
+  padding-block: var(--section-s);
+}
+@utility gap-cols {
+  gap: var(--gap);
+}
+
 @layer components {
-  /* Conteneur de page : largeur max + gouttières */
-  .wrap {
-    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
-  }
   /* Surtitre de section */
   .eyebrow {
-    @apply text-[13px] font-medium tracking-[0.06em] text-muted uppercase;
+    @apply text-[13px] font-medium tracking-[0.08em] text-muted uppercase;
   }
   .lead {
-    @apply text-lg text-text sm:text-xl;
-    line-height: 1.5;
+    @apply text-lead text-ink-2;
   }
 
   /* Liens de navigation : trait qui se dessine au survol (et sur la section active) */
   .nav-link {
-    @apply text-text;
     padding-bottom: 2px;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
     transition:
-      background-size 0.3s ease,
+      background-size 0.3s var(--ease-standard),
       color 0.2s ease;
   }
   .nav-link:hover,
   .nav-link:focus-visible {
-    @apply text-base-content;
     background-size: 100% 1px;
   }
-  /* Section en cours dans l'en-tête : seul usage du rouge dans la navigation */
+  /* Section en cours : trait ambre, la « lumière allumée » */
   .nav-link[aria-current="true"] {
-    @apply text-accent;
-    background-size: 100% 1px;
+    background-image: linear-gradient(var(--color-glow), var(--color-glow));
+    background-size: 100% 2px;
   }
 
   /* Apparition au défilement (directive v-reveal) */
   .reveal {
     opacity: 0;
-    translate: 0 1rem;
+    translate: 0 1.5rem;
     transition:
-      opacity 0.6s ease,
-      translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      opacity 0.7s ease,
+      translate 0.7s var(--ease-standard);
   }
   .reveal.is-visible {
     opacity: 1;
@@ -158,13 +219,13 @@
 
   /* Texte long (pages légales) */
   .prose-avf {
-    @apply max-w-2xl text-text;
+    @apply max-w-2xl text-ink-2;
   }
   .prose-avf h2 {
-    @apply mt-12 mb-3 text-2xl text-base-content;
+    @apply mt-12 mb-3 text-title text-base-content;
   }
   .prose-avf h3 {
-    @apply mt-8 mb-2 text-lg text-base-content;
+    @apply mt-8 mb-2 text-lg font-medium text-base-content;
   }
   .prose-avf p,
   .prose-avf ul {

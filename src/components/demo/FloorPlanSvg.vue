@@ -251,7 +251,7 @@ const roomLabel = (room: Room) => `${room.name} : lumière ${isOn(room) ? "allum
   transform: scaleY(var(--blind, 0));
 }
 .slat-bg {
-  fill: var(--color-slate);
+  fill: var(--color-muted);
 }
 .slat-line {
   fill: var(--ink);

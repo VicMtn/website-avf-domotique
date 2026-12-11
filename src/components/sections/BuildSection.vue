@@ -31,7 +31,7 @@ const options = [
           :key="o.title"
           v-reveal="i * 100"
           class="rounded-box p-8 sm:p-10"
-          :class="o.filled ? 'bg-base-200' : 'border border-line'"
+          :class="o.filled ? 'bg-base-200' : 'border border-rule'"
         >
           <p class="text-sm font-medium text-muted">{{ o.tech }}</p>
           <h3 class="mt-2 text-2xl sm:text-3xl">{{ o.title }}</h3>
