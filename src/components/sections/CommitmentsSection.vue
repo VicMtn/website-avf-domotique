@@ -44,7 +44,7 @@ import { commitments } from "@/content/commitments";
             <AppIcon :name="c.icon" :size="20" />
           </span>
           <h3 class="mt-5 text-lg">{{ c.title }}</h3>
-          <p class="mt-2 text-sm text-text">{{ c.text }}</p>
+          <p class="mt-2 text-sm text-ink-2">{{ c.text }}</p>
           <ul v-if="c.tags" class="mt-4 flex flex-wrap gap-1.5">
             <li v-for="t in c.tags" :key="t" class="badge border-base-300 bg-base-200 badge-sm">{{ t }}</li>
           </ul>

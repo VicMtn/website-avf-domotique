@@ -16,7 +16,7 @@ import { steps } from "@/content/process";
         <li v-for="(s, i) in steps" :key="s.title" v-reveal="i * 100" class="border-t border-base-content pt-6">
           <span class="text-sm font-medium text-muted tabular-nums">{{ String(i + 1).padStart(2, "0") }}</span>
           <h3 class="mt-3 text-xl">{{ s.title }}</h3>
-          <p class="mt-2 text-text">{{ s.text }}</p>
+          <p class="mt-2 text-ink-2">{{ s.text }}</p>
         </li>
       </ol>
     </div>

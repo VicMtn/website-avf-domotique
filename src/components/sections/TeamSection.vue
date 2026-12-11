@@ -20,7 +20,7 @@ import { team } from "@/content/team";
           </span>
           <h3 class="mt-6 text-xl">{{ m.title }}</h3>
           <p class="text-sm font-medium text-muted">{{ m.role }}</p>
-          <p class="mt-4 text-text">{{ m.text }}</p>
+          <p class="mt-4 text-ink-2">{{ m.text }}</p>
         </article>
       </div>
     </div>

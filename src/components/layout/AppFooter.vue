@@ -10,14 +10,14 @@ const year = new Date().getFullYear();
     <div class="wrap grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-4">
       <div class="lg:col-span-2">
         <AppLogo />
-        <p class="mt-4 max-w-xs text-text">
+        <p class="mt-4 max-w-xs text-ink-2">
           Installation de domotique Loxone pour particuliers et professionnels. Basés à {{ site.address.city }}, entre
           Lausanne et Genève.
         </p>
       </div>
       <div>
         <p class="font-semibold">Navigation</p>
-        <ul class="mt-3 space-y-2 text-text">
+        <ul class="mt-3 space-y-2 text-ink-2">
           <li v-for="item in nav" :key="item.to">
             <RouterLink :to="item.to" class="nav-link">{{ item.label }}</RouterLink>
           </li>
@@ -25,7 +25,7 @@ const year = new Date().getFullYear();
       </div>
       <div>
         <p class="font-semibold">Contact</p>
-        <ul class="mt-3 space-y-2 text-text">
+        <ul class="mt-3 space-y-2 text-ink-2">
           <li>
             <a :href="`mailto:${site.email}`" class="nav-link">{{ site.email }}</a>
           </li>

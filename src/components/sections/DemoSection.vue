@@ -126,7 +126,7 @@ const status = computed(() => {
             </div>
           </dl>
 
-          <p class="min-h-[4.5em] text-text" aria-live="polite">{{ story }}</p>
+          <p class="min-h-[4.5em] text-ink-2" aria-live="polite">{{ story }}</p>
 
           <p class="mt-auto text-xs text-muted">Démonstration : aucun appareil réel n'est piloté.</p>
         </div>

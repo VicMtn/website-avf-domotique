@@ -35,7 +35,7 @@ const options = [
         >
           <p class="text-sm font-medium text-muted">{{ o.tech }}</p>
           <h3 class="mt-2 text-2xl sm:text-3xl">{{ o.title }}</h3>
-          <p class="mt-4 text-text">{{ o.text }}</p>
+          <p class="mt-4 text-ink-2">{{ o.text }}</p>
           <ul class="mt-6 space-y-2">
             <li v-for="p in o.points" :key="p" class="flex items-start gap-3">
               <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-base-content" aria-hidden="true" />

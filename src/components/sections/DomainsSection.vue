@@ -24,7 +24,7 @@ import { domains } from "@/content/domains";
           </span>
           <div>
             <h3 class="text-xl">{{ d.title }}</h3>
-            <p class="mt-2 text-text">{{ d.text }}</p>
+            <p class="mt-2 text-ink-2">{{ d.text }}</p>
           </div>
         </li>
       </ul>

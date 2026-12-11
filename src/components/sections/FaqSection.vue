@@ -18,7 +18,7 @@ import { faq } from "@/content/faq";
           :open="i === 0"
         >
           <summary class="collapse-title px-0 text-lg font-semibold">{{ f.q }}</summary>
-          <div class="collapse-content px-0 text-text">
+          <div class="collapse-content px-0 text-ink-2">
             <p>{{ f.a }}</p>
           </div>
         </details>

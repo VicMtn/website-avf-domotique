@@ -61,17 +61,17 @@ const active = computed(() => segments.find((s) => s.id === activeId.value) ?? s
         <div class="lg:col-span-7">
           <p class="eyebrow">{{ active.name }} · {{ active.examples }}</p>
           <h3 class="mt-3 text-2xl sm:text-3xl">{{ active.title }}</h3>
-          <p class="mt-4 text-text">{{ active.text }}</p>
+          <p class="mt-4 text-ink-2">{{ active.text }}</p>
           <dl class="mt-8 grid gap-6 sm:grid-cols-2">
             <div v-for="p in active.points" :key="p.title" class="border-t border-base-300 pt-4">
               <dt class="font-semibold">{{ p.title }}</dt>
-              <dd class="mt-1 text-sm text-text">{{ p.text }}</dd>
+              <dd class="mt-1 text-sm text-ink-2">{{ p.text }}</dd>
             </div>
           </dl>
         </div>
         <aside class="rounded-box bg-base-200 p-6 lg:col-span-5 lg:self-start">
           <p class="eyebrow">Exemple de projet</p>
-          <p class="mt-3 text-text">{{ active.caseStudy }}</p>
+          <p class="mt-3 text-ink-2">{{ active.caseStudy }}</p>
           <ul class="mt-5 flex flex-wrap gap-2" aria-label="Matériel Loxone utilisé">
             <li v-for="g in active.gear" :key="g" class="badge badge-ghost border-base-300 bg-base-100">{{ g }}</li>
           </ul>

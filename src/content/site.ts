@@ -8,11 +8,15 @@ export const site = {
   name: "AVF Domotique",
   legalName: "AVF Domotique Sàrl",
   url: "https://avf-domotique.ch",
-  tagline: "Domotique Loxone en Suisse romande",
+  tagline: "Installateur Loxone en Suisse romande · Vaud, Valais, Genève",
   description:
-    "AVF Domotique, Etoy (VD). Installation de domotique Loxone pour villas, appartements, commerces, hôtellerie et bureaux, en Vaud, Valais et Genève.",
+    "AVF conçoit et installe votre domotique Loxone : éclairage, ombrages, chauffage et énergie réglés automatiquement. Plus de confort, moins d'énergie gaspillée. Visite gratuite.",
+  /** Phrase d'accroche des aperçus de partage (Open Graph) */
+  shareTitle: "AVF Domotique · Une maison qui règle seule la lumière, le chauffage et les ombrages",
 
   email: "info@avf-domotique.ch",
+  /** Pas encore de ligne : null masque le téléphone partout. Format attendu : "+41 21 000 00 00" */
+  phone: null as string | null,
   address: {
     street: "[Rue et numéro]",
     zip: "1163",
@@ -42,12 +46,12 @@ export interface NavItem {
   to: string;
 }
 
-/** Navigation principale : 4 entrées maximum */
+/** Navigation principale : 5 entrées maximum */
 export const nav: NavItem[] = [
-  { label: "Solutions", to: "/#solutions" },
   { label: "Démo", to: "/#demo" },
+  { label: "Fonctions", to: "/#solutions" },
   { label: "Équipe", to: "/#equipe" },
-  { label: "FAQ", to: "/#faq" },
+  { label: "Questions", to: "/#faq" },
 ];
 
-export const cta = { label: "Prendre rendez-vous", to: "/#contact" };
+export const cta = { label: "Réserver ma visite gratuite", short: "Réserver ma visite", to: "/#contact" };

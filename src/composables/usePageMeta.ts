@@ -6,11 +6,13 @@ interface PageMeta {
   /** Vide = titre par défaut du site (accueil) */
   title: string;
   description?: string;
+  /** Titre des aperçus de partage, s'il diffère du titre de la page */
+  shareTitle?: string;
   noindex?: boolean;
 }
 
 /** Titre, description, URL canonique et Open Graph d'une page */
-export function usePageMeta({ title, description = site.description, noindex = false }: PageMeta) {
+export function usePageMeta({ title, description = site.description, shareTitle, noindex = false }: PageMeta) {
   const route = useRoute();
   const url = canonicalUrl(route.path);
   const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
@@ -22,7 +24,7 @@ export function usePageMeta({ title, description = site.description, noindex = f
   });
   useSeoMeta({
     description,
-    ogTitle: fullTitle,
+    ogTitle: shareTitle ?? fullTitle,
     ogDescription: description,
     ogUrl: url,
     robots: noindex ? "noindex" : undefined,

@@ -14,6 +14,7 @@ export const localBusiness = {
   description: site.description,
   url: site.url,
   email: site.email,
+  telephone: site.phone ?? undefined,
   image: `${site.url}/og-image.jpg`,
   address: {
     "@type": "PostalAddress",

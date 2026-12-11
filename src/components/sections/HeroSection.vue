@@ -1,53 +1,43 @@
 <script setup lang="ts">
-import homeDusk from "@/assets/img/home-dusk.jpg?w=544;832;1088&picture";
-import AppPicture from "@/components/ui/AppPicture.vue";
+import heroPoster from "@/assets/img/hero-poster.jpg?w=640;1280&picture";
+import heroVideo from "@/assets/video/hero.mp4";
+import AmbientVideo from "@/components/ui/AmbientVideo.vue";
+import { hero } from "@/content/hero";
 import { cta } from "@/content/site";
-
-const proofs = [
-  { title: "Trois métiers", text: "Électricien, automaticien et informaticien, dans la même équipe." },
-  { title: "Clés en main", text: "De l'étude à la mise en service, puis le suivi." },
-  { title: "Local", text: "Basés à Etoy, entre Lausanne et Genève." },
-];
 </script>
 
 <template>
-  <section class="wrap pt-12 pb-20 sm:pt-16 lg:pt-20 lg:pb-28" aria-labelledby="hero-title">
-    <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-6">
-        <p class="eyebrow">Domotique Loxone · Vaud, Valais, Genève</p>
-        <h1 id="hero-title" class="mt-5 text-4xl sm:text-5xl xl:text-[3.5rem]">
-          Une maison qui s'occupe de tout. Installée par des gens qui répondent.
-        </h1>
-        <p class="lead mt-6 max-w-xl">
-          Lumière, chauffage, stores, accès, alarme et énergie fonctionnent ensemble et se règlent depuis une seule
-          application. Nous installons Loxone chez les particuliers comme chez les professionnels, et nous restons
-          joignables après.
-        </p>
-        <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <RouterLink :to="cta.to" class="btn px-6 btn-primary">{{ cta.label }}</RouterLink>
-          <RouterLink to="/#pour-qui" class="group inline-flex items-center gap-1.5 font-medium">
-            Ce que ça change pour vous
-            <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
-          </RouterLink>
-        </div>
-      </div>
+  <section
+    id="top"
+    class="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-night text-on-night"
+    aria-labelledby="hero-title"
+  >
+    <AmbientVideo :src="heroVideo" :poster="heroPoster" :alt="hero.video.alt" :labels="hero.video" eager />
+    <!-- Voile de lisibilité : nuit en bas pour le texte, en haut pour l'en-tête -->
+    <div
+      class="absolute inset-0 -z-10 bg-linear-to-t from-night via-night/55 to-night/10 lg:bg-linear-to-tr lg:via-night/40 lg:to-transparent"
+      aria-hidden="true"
+    />
+    <div class="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-night/70 to-transparent" aria-hidden="true" />
 
-      <figure class="lg:col-span-6">
-        <AppPicture
-          :picture="homeDusk"
-          alt="Séjour au crépuscule, éclairé par des spots et un lampadaire, devant de grandes baies vitrées"
-          sizes="(min-width: 1024px) 34rem, calc(100vw - 2rem)"
-          eager
-          img-class="aspect-[4/5] w-full rounded-box bg-base-200 object-cover object-[50%_65%] sm:aspect-[5/4] lg:aspect-[4/5]"
-        />
-      </figure>
+    <div class="wrap pt-[calc(var(--nav-h)+4rem)] pb-[calc(var(--section-s)+1rem)]">
+      <h1 id="hero-title" class="max-w-5xl text-display">
+        <!-- Une ligne par bloc sur grand écran ; l'espace de tête garde les mots séparés sur mobile -->
+        <span v-for="(line, i) in hero.titleLines" :key="line" class="lg:block">{{ i ? ` ${line}` : line }}</span>
+      </h1>
+      <p class="mt-6 max-w-2xl text-lead text-on-night-2">{{ hero.lead }}</p>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <RouterLink :to="cta.to" class="btn border-glow bg-glow px-6 text-amber-ink btn-lg hover:bg-glow/90">
+          {{ cta.label }}
+        </RouterLink>
+        <RouterLink
+          :to="hero.secondaryAction.to"
+          class="btn border-on-night-2 bg-transparent px-6 text-on-night btn-lg hover:bg-on-night hover:text-night"
+        >
+          {{ hero.secondaryAction.label }}
+        </RouterLink>
+      </div>
+      <p class="mt-5 text-sm text-on-night-2">{{ hero.reassurance }}</p>
     </div>
-
-    <dl class="mt-16 grid gap-8 border-t border-base-300 pt-10 sm:grid-cols-3 lg:mt-20">
-      <div v-for="p in proofs" :key="p.title">
-        <dt class="font-semibold">{{ p.title }}</dt>
-        <dd class="mt-1 text-sm text-text">{{ p.text }}</dd>
-      </div>
-    </dl>
   </section>
 </template>

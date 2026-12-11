@@ -2,7 +2,11 @@
 import { useHead, useSeoMeta } from "@unhead/vue";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
+import ActionBar from "@/components/layout/ActionBar.vue";
+import { useRoute } from "vue-router";
 import { site } from "@/content/site";
+
+const route = useRoute();
 
 // Valeurs communes à toutes les pages ; titre, description et URL : usePageMeta() dans chaque page
 useHead({ htmlAttrs: { lang: "fr-CH", "data-theme": "avf" } });
@@ -26,8 +30,10 @@ useSeoMeta({
     Aller au contenu
   </a>
   <AppHeader />
-  <main id="contenu">
+  <!-- L'en-tête est fixe : l'accueil passe dessous (haut de page sombre), les autres pages commencent après -->
+  <main id="contenu" :class="{ 'pt-(--nav-h)': route.name !== 'home' }">
     <RouterView />
   </main>
   <AppFooter />
+  <ActionBar />
 </template>
