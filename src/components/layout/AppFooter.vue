@@ -6,9 +6,9 @@ const year = new Date().getFullYear();
 </script>
 
 <template>
-  <footer class="bg-night pt-(--section-s) pb-10 text-on-night">
-    <div class="wrap grid gap-12">
-      <div class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-(--gap)">
+  <footer class="bg-night pt-[calc(var(--section-s)*0.6)] pb-8 text-on-night">
+    <div class="wrap grid gap-8">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-(--gap)">
         <p class="text-display-s font-light tracking-[-0.03em] lg:col-span-8">
           <span v-for="line in footer.signature" :key="line" class="block">{{ line }}</span>
         </p>
@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
         </RouterLink>
       </div>
 
-      <div class="grid gap-10 border-t border-rule-night pt-10 text-sm sm:grid-cols-2 lg:grid-cols-12 lg:gap-(--gap)">
+      <div class="grid gap-8 border-t border-rule-night pt-8 text-sm sm:grid-cols-2 lg:grid-cols-12 lg:gap-(--gap)">
         <div class="grid content-start gap-3 lg:col-span-4">
           <AppLogo />
           <p class="text-on-night-2">

@@ -4,8 +4,9 @@ import { contactHead, coordinates } from "@/content/contact";
 </script>
 
 <template>
-  <section id="contact" class="section-pad" aria-labelledby="contact-title">
-    <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:items-start lg:gap-(--gap)">
+  <!-- Espacement resserré : dernière section avant le pied de page -->
+  <section id="contact" class="py-[calc(var(--section-s)*0.7)]" aria-labelledby="contact-title">
+    <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:items-start lg:gap-(--gap)">
       <div v-reveal class="grid content-start gap-5 lg:col-span-5">
         <p class="eyebrow">{{ contactHead.eyebrow }}</p>
         <h2 id="contact-title" class="max-w-[18ch] text-section">{{ contactHead.title }}</h2>

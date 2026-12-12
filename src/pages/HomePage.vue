@@ -11,7 +11,6 @@ import ExamplesSection from "@/components/sections/ExamplesSection.vue";
 import LoxoneSection from "@/components/sections/LoxoneSection.vue";
 import ProcessSection from "@/components/sections/ProcessSection.vue";
 import BudgetSection from "@/components/sections/BudgetSection.vue";
-import TeamSection from "@/components/sections/TeamSection.vue";
 import FaqSection from "@/components/sections/FaqSection.vue";
 import ContactSection from "@/components/sections/ContactSection.vue";
 
@@ -33,7 +32,6 @@ useHead({
   <LoxoneSection />
   <ProcessSection />
   <BudgetSection />
-  <TeamSection />
   <FaqSection />
   <ContactSection />
 </template>

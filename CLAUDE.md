@@ -35,7 +35,7 @@ Site vitrine d'AVF Domotique Sàrl (Etoy, VD), **partenaire Loxone**. Stack, com
 **À laisser de côté (D)**
 
 - D1 Médias en base64 · D2 musique d'ambiance · D3 animation d'ouverture · D4 chatbot · D5 moteur 3D « Hairline » (`Function()`, CSP) : pas de schéma, la section Loxone parle du Miniserver en texte · D6 navigation à 7 entrées (rester à 4-5).
-- D7 La section **Équipe est conservée** (trois métiers, une équipe).
+- D7 La section **Équipe** a d'abord été conservée, puis **retirée** (décembre 2026), peut-être réintroduite plus tard : la récupérer dans l'historique git (`TeamSection.vue`, `content/team.ts`, `AppIcon.vue`, `content/icons.ts`).
 - D8 Le domaine **Sécurité est conservé** à côté d'éclairage, ombrage, climat et énergie.
 
 ### Prix au m² (TTC, matériel + étude + pose + programmation)

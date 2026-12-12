@@ -72,7 +72,6 @@ export const footer = {
     { label: "Le système Loxone", to: "/#loxone" },
     { label: "Votre projet, étape par étape", to: "/#approche" },
     { label: "Ce qui fait le prix", to: "/#budget" },
-    { label: "L'équipe", to: "/#equipe" },
     { label: "Questions", to: "/#faq" },
   ],
   contactTitle: "Contact",

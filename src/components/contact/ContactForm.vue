@@ -78,7 +78,7 @@ const field = "h-13 w-full border-field bg-base-100 px-4 text-body hover:border-
 </script>
 
 <template>
-  <div class="rounded-box bg-base-200 p-5 sm:p-10">
+  <div class="rounded-box bg-base-200 p-5 sm:p-8">
     <div v-if="status === 'success'" ref="doneEl" tabindex="-1" role="status" class="outline-none">
       <h3 class="text-title">{{ t.success.title }}</h3>
       <p class="mt-3 text-ink-2">{{ t.success.text }}</p>
