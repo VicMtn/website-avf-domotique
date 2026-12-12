@@ -66,7 +66,7 @@ describe("ContactForm", () => {
     expect(alert.find("a").attributes("href")).toMatch(/^mailto:info@avf-domotique\.ch/);
   });
 
-  it("reprend le profil choisi dans « Pour qui »", async () => {
+  it("reprend le type de bâtiment pré-sélectionné", async () => {
     const w = factory();
     contactDraft.profile = "commerce";
     await flushPromises();

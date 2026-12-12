@@ -2,6 +2,7 @@
 import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
 import { contactDraft, profiles, projectTypes } from "@/composables/contactDraft";
 import { ContactError, sendContactRequest } from "@/services/contact";
+import { formText as t } from "@/content/contact";
 import { site } from "@/content/site";
 
 type Field = "name" | "email" | "message";
@@ -25,18 +26,16 @@ const errorMessage = ref("");
 const formEl = useTemplateRef<HTMLFormElement>("formEl");
 const doneEl = useTemplateRef<HTMLElement>("doneEl");
 
-// Profil pré-sélectionné depuis « Pour qui »
+// Type de bâtiment pré-sélectionné ailleurs sur la page
 watch(
   () => contactDraft.profile,
   (p) => (form.profile = p),
 );
 
 function validate(): boolean {
-  errors.name = form.name.trim() ? undefined : "Indiquez votre nom.";
-  errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
-    ? undefined
-    : "Indiquez une adresse e-mail valide.";
-  errors.message = form.message.trim().length >= 10 ? undefined : "Décrivez votre projet en quelques mots.";
+  errors.name = form.name.trim() ? undefined : t.errors.name;
+  errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ? undefined : t.errors.email;
+  errors.message = form.message.trim().length >= 10 ? undefined : t.errors.message;
   return !errors.name && !errors.email && !errors.message;
 }
 
@@ -77,94 +76,117 @@ function reset() {
 }
 
 const mailtoFallback = computed(
-  () =>
-    `mailto:${site.email}?subject=${encodeURIComponent("Demande de contact")}&body=${encodeURIComponent(form.message)}`,
+  () => `mailto:${site.email}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(form.message)}`,
 );
 const describedBy = (f: Field) => (errors[f] ? `err-${f}` : undefined);
+
+/** Champs : hauteur confortable, bordure contrastée (3:1), survol encre */
+const field = "h-13 w-full border-field bg-base-100 px-4 text-body hover:border-base-content";
 </script>
 
 <template>
-  <div class="rounded-box bg-base-100 p-6 sm:p-8">
+  <div class="rounded-box bg-base-200 p-5 sm:p-10">
     <div v-if="status === 'success'" ref="doneEl" tabindex="-1" role="status" class="outline-none">
-      <h3 class="text-2xl">Merci, votre demande est transmise.</h3>
-      <p class="mt-3 text-ink-2">Nous vous recontactons sous deux jours ouvrés pour convenir d'une visite.</p>
-      <button type="button" class="btn mt-6 border-base-300 btn-outline" @click="reset">Nouvelle demande</button>
+      <h3 class="text-title">{{ t.success.title }}</h3>
+      <p class="mt-3 text-ink-2">{{ t.success.text }}</p>
+      <button type="button" class="btn mt-6 rounded-full border-base-content bg-transparent px-6" @click="reset">
+        {{ t.success.again }}
+      </button>
     </div>
 
-    <form v-else ref="formEl" class="grid gap-5" novalidate @submit.prevent="submit">
+    <form v-else ref="formEl" class="grid grid-cols-[minmax(0,1fr)] gap-5" novalidate @submit.prevent="submit">
       <div class="grid gap-5 sm:grid-cols-2">
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">Nom et prénom</span>
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">{{ t.labels.name }}</span>
           <input
             v-model="form.name"
             type="text"
             name="name"
             autocomplete="name"
+            enterkeyhint="next"
             required
-            class="input w-full"
-            :class="{ 'input-error': errors.name }"
+            class="input"
+            :class="[field, { 'input-error': errors.name }]"
             :aria-invalid="!!errors.name"
             :aria-describedby="describedBy('name')"
           />
-          <span v-if="errors.name" :id="'err-name'" class="mt-1 block text-sm text-error">{{ errors.name }}</span>
+          <span v-if="errors.name" id="err-name" class="text-sm text-error">{{ errors.name }}</span>
         </label>
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">
-            Entreprise <span class="font-normal text-muted">(facultatif)</span>
-          </span>
-          <input v-model="form.company" type="text" name="company" autocomplete="organization" class="input w-full" />
-        </label>
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">E-mail</span>
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">{{ t.labels.email }}</span>
           <input
             v-model="form.email"
             type="email"
             name="email"
+            inputmode="email"
             autocomplete="email"
+            autocapitalize="off"
+            enterkeyhint="next"
             required
-            class="input w-full"
-            :class="{ 'input-error': errors.email }"
+            class="input"
+            :class="[field, { 'input-error': errors.email }]"
             :aria-invalid="!!errors.email"
             :aria-describedby="describedBy('email')"
           />
-          <span v-if="errors.email" :id="'err-email'" class="mt-1 block text-sm text-error">{{ errors.email }}</span>
+          <span v-if="errors.email" id="err-email" class="text-sm text-error">{{ errors.email }}</span>
         </label>
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">
-            Téléphone <span class="font-normal text-muted">(facultatif)</span>
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">
+            {{ t.labels.phone }} <span class="font-normal text-muted">{{ t.optional }}</span>
           </span>
-          <input v-model="form.phone" type="tel" name="phone" autocomplete="tel" class="input w-full" />
+          <input
+            v-model="form.phone"
+            type="tel"
+            name="phone"
+            inputmode="tel"
+            autocomplete="tel"
+            enterkeyhint="next"
+            class="input"
+            :class="field"
+          />
         </label>
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">Vous êtes</span>
-          <select v-model="form.profile" name="profile" class="select w-full">
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">
+            {{ t.labels.company }} <span class="font-normal text-muted">{{ t.optional }}</span>
+          </span>
+          <input
+            v-model="form.company"
+            type="text"
+            name="company"
+            autocomplete="organization"
+            enterkeyhint="next"
+            class="input"
+            :class="field"
+          />
+        </label>
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">{{ t.labels.building }}</span>
+          <select v-model="form.profile" name="profile" class="select" :class="field">
             <option v-for="p in profiles" :key="p.value" :value="p.value">{{ p.label }}</option>
           </select>
         </label>
-        <label class="block">
-          <span class="mb-1.5 block text-sm font-medium">Type de projet</span>
-          <select v-model="form.project" name="project" class="select w-full">
-            <option v-for="t in projectTypes" :key="t">{{ t }}</option>
+        <label class="grid min-w-0 gap-2">
+          <span class="text-sm font-medium text-ink-2">{{ t.labels.project }}</span>
+          <select v-model="form.project" name="project" class="select" :class="field">
+            <option v-for="p in projectTypes" :key="p">{{ p }}</option>
           </select>
         </label>
       </div>
 
-      <label class="block">
-        <span class="mb-1.5 block text-sm font-medium">Votre projet</span>
+      <label class="grid min-w-0 gap-2">
+        <span class="text-sm font-medium text-ink-2">{{ t.labels.message }}</span>
         <textarea
           v-model="form.message"
           name="message"
-          rows="5"
+          rows="4"
           required
-          class="textarea w-full"
+          class="textarea min-h-30 w-full border-field bg-base-100 px-4 py-3 text-body hover:border-base-content"
           :class="{ 'textarea-error': errors.message }"
-          placeholder="Surface, pièces ou zones, délais, ce que vous souhaitez automatiser…"
+          :placeholder="t.placeholder"
           :aria-invalid="!!errors.message"
           :aria-describedby="describedBy('message')"
         />
-        <span v-if="errors.message" :id="'err-message'" class="mt-1 block text-sm text-error">{{
-          errors.message
-        }}</span>
+        <span v-if="errors.message" id="err-message" class="text-sm text-error">{{ errors.message }}</span>
       </label>
 
       <!-- Piège à robots -->
@@ -174,24 +196,30 @@ const describedBy = (f: Field) => (errors[f] ? `err-${f}` : undefined);
         /></label>
       </div>
 
-      <div v-if="status === 'error'" role="alert" class="rounded-field border border-error/30 bg-base-100 p-4 text-sm">
+      <div v-if="status === 'error'" role="alert" class="rounded-field border border-error/40 bg-base-100 p-4 text-sm">
         <p class="font-medium text-error">{{ errorMessage }}</p>
         <p class="mt-1 text-ink-2">
-          Vous pouvez aussi nous écrire directement à
+          {{ t.fallback }}
           <a :href="mailtoFallback" class="underline underline-offset-4">{{ site.email }}</a
           >.
         </p>
       </div>
 
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs text-muted sm:max-w-xs">
-          Vos données servent uniquement à répondre à votre demande.
-          <RouterLink to="/confidentialite" class="underline underline-offset-4">Confidentialité</RouterLink>
-        </p>
-        <button type="submit" class="btn px-6 btn-primary" :disabled="status === 'sending'">
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <button
+          type="submit"
+          class="btn h-13 rounded-full px-8 text-body btn-primary max-sm:w-full"
+          :disabled="status === 'sending'"
+        >
           <span v-if="status === 'sending'" class="loading loading-sm loading-spinner" aria-hidden="true" />
-          {{ status === "sending" ? "Envoi…" : "Envoyer la demande" }}
+          {{ status === "sending" ? t.sending : t.submit }}
         </button>
+        <p class="max-w-[38ch] flex-[1_1_15rem] text-sm text-ink-2">
+          {{ t.privacy }}
+          <RouterLink :to="t.privacyLink.to" class="underline underline-offset-4 hover:text-amber-deep">
+            {{ t.privacyLink.label }}
+          </RouterLink>
+        </p>
       </div>
     </form>
   </div>
