@@ -1,39 +1,55 @@
+import { currency, ranges } from "./budget";
+
 export interface Faq {
   q: string;
   a: string;
 }
 
+export const faqHead = {
+  eyebrow: "Questions",
+  title: "Vos questions, nos réponses.",
+  lead: "Ce qu'on nous demande le plus souvent. Si votre question n'y est pas, écrivez-nous : nous vous répondons.",
+  ask: { label: "Poser ma question", to: "/#contact" },
+};
+
+const [renovation, newBuild] = ranges;
+
+/** Aussi publiées en données structurées (FAQPage) sur l'accueil */
 export const faq: Faq[] = [
   {
-    q: "Combien coûte une installation ?",
-    a: "Tout dépend de la surface et des fonctions choisies. Un premier projet peut se limiter à l'éclairage et aux stores d'une pièce de vie. Après la visite, nous vous remettons une offre détaillée et gratuite.",
+    q: "Combien coûte une installation ?",
+    a: `Cela dépend de la taille du bâtiment et des fonctions choisies. À titre indicatif, comptez ${currency} ${renovation!.from} à ${renovation!.to} pour une rénovation simple et ${currency} ${newBuild!.from} à ${newBuild!.to} pour une installation neuve complète. Après la visite, vous recevez une offre détaillée, gratuite et sans engagement.`,
   },
   {
-    q: "Pourquoi Loxone plutôt qu'un autre système ?",
-    a: "Un seul système et une seule application pour l'éclairage, le climat, les stores, les accès, la sécurité, l'audio et l'énergie. La logique tourne localement, dans le bâtiment, et l'écosystème s'ouvre aux standards du bâtiment.",
+    q: "Combien puis-je économiser ?",
+    a: "La domotique évite surtout les consommations inutiles. Le gain dépend de votre bâtiment et de vos habitudes : nous l'estimons avec vous lors de la visite.",
   },
   {
-    q: "Est-ce possible en rénovation ?",
-    a: "Oui. En construction neuve, nous câblons avec Loxone Tree. En rénovation, la gamme sans fil Air évite d'ouvrir les murs. Les deux se combinent.",
+    q: "Est-ce possible en rénovation ?",
+    a: "Oui. La version sans fil, Loxone Air, s'installe sans recâbler tout le bâtiment, y compris dans un logement habité ou un local en activité. Elle se combine avec le câblage Loxone Tree si vous faites aussi des travaux.",
   },
   {
-    q: "Faut-il tout installer d'un coup ?",
-    a: "Non. On peut commencer par une fonction et ajouter le chauffage, l'audio ou la sécurité plus tard, sans rien remplacer.",
+    q: "Faut-il tout installer d'un coup ?",
+    a: "Non. Vous commencez par ce qui compte le plus pour vous, par exemple l'éclairage et les ombrages du séjour. L'installation est prévue pour accueillir d'autres fonctions plus tard, sans repartir de zéro.",
   },
   {
-    q: "Pouvez-vous intégrer nos équipements existants ?",
-    a: "Le plus souvent, oui : pompe à chaleur, climatisation, onduleur solaire, portes de garage, compteurs, automates via Modbus. Nous le vérifions lors de la visite.",
+    q: "Comment se passe la première visite ?",
+    a: "Nous venons sur place, discutons de vos besoins et regardons votre installation. C'est gratuit et sans engagement. Vous recevez ensuite un concept adapté à votre bâtiment et une offre détaillée.",
   },
   {
-    q: "Que se passe-t-il si internet est coupé ?",
-    a: "Rien ne change sur place. Interrupteurs, automatismes et application sur le Wi-Fi restent opérationnels. Seul l'accès à distance attend le retour de la connexion.",
+    q: "Les travaux gênent-ils mon activité ?",
+    a: "Dans un commerce, un restaurant, un hôtel, des bureaux ou un atelier, nous organisons les travaux selon vos contraintes et, quand c'est possible, en dehors de vos heures d'activité.",
   },
   {
-    q: "Mes données restent-elles chez moi ?",
-    a: "Oui. La configuration et l'historique sont stockés sur le Miniserver, dans votre bâtiment. L'accès à distance est chiffré et vous décidez qui y a droit.",
+    q: "Que se passe-t-il si internet est coupé ?",
+    a: "Chez vous, rien ne change : éclairage, ombrages, chauffage et automatismes continuent de fonctionner. Seul l'accès à distance, depuis l'extérieur, attend le retour de la connexion.",
   },
   {
-    q: "Proposez-vous un contrat de maintenance ?",
-    a: "Oui : mises à jour, surveillance à distance, interventions prioritaires et évolutions de la programmation.",
+    q: "Mes données restent-elles chez moi ?",
+    a: "Oui. Les réglages et l'historique sont enregistrés dans le boîtier installé chez vous, pas sur un serveur extérieur. L'accès à distance est chiffré et vous décidez qui y a droit.",
+  },
+  {
+    q: "Proposez-vous un contrat de maintenance ?",
+    a: "Oui. Selon le contrat, il comprend les mises à jour, la surveillance à distance, des interventions prioritaires et l'évolution de vos réglages.",
   },
 ];

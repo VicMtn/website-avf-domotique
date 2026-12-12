@@ -7,6 +7,12 @@ export interface Skill {
   icon: IconName;
 }
 
+export const teamHead = {
+  eyebrow: "Équipe",
+  title: "Trois amis, trois métiers.",
+  lead: "Une installation domotique demande trois compétences : nous les réunissons dans la même équipe. Vous parlez directement à ceux qui viennent chez vous, de la première visite au suivi.",
+};
+
 /** Les trois métiers réunis dans l'équipe */
 export const team: Skill[] = [
   {
