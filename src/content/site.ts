@@ -66,6 +66,7 @@ export const footer = {
   sitemapTitle: "Le site",
   sitemap: [
     { label: "La démonstration", to: "/#demo" },
+    { label: "L'application", to: "/#application" },
     { label: "Ce que la maison fait", to: "/#solutions" },
     { label: "Projets types", to: "/#projets" },
     { label: "Le système Loxone", to: "/#loxone" },

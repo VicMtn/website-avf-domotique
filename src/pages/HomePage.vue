@@ -6,6 +6,7 @@ import { site } from "@/content/site";
 import HeroSection from "@/components/sections/HeroSection.vue";
 import DomainsSection from "@/components/sections/DomainsSection.vue";
 import DemoSection from "@/components/sections/DemoSection.vue";
+import AppSection from "@/components/sections/AppSection.vue";
 import ExamplesSection from "@/components/sections/ExamplesSection.vue";
 import LoxoneSection from "@/components/sections/LoxoneSection.vue";
 import StatementBand from "@/components/sections/StatementBand.vue";
@@ -27,6 +28,7 @@ useHead({
 <template>
   <HeroSection />
   <DemoSection />
+  <AppSection />
   <DomainsSection />
   <ExamplesSection />
   <LoxoneSection />
