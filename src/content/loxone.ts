@@ -1,4 +1,4 @@
-/** Section « Le système que nous installons : Loxone » et bandeau « Vous arrivez » */
+/** Section « Le système que nous installons : Loxone » */
 
 export const loxone = {
   head: {
@@ -96,24 +96,4 @@ export const loxone = {
       ],
     },
   ],
-};
-
-export const statement = {
-  label: "L'arrivée",
-  lines: ["Vous arrivez.", "Tout est déjà prêt."],
-  lead: "Avant votre arrivée, le bâtiment s'est préparé. Vous n'avez touché à rien.",
-  timelineTitle: "Avant votre arrivée",
-  /** Ce que le bâtiment fait seul avant l'arrivée : heure, domaine, action */
-  timeline: [
-    { time: "17:30", domain: "Climat", text: "Le chauffage remonte\u00a0: 21\u00a0°C au séjour à votre arrivée." },
-    { time: "17:45", domain: "Énergie", text: "La voiture finit de charger avec le solaire de l'après-midi." },
-    { time: "18:10", domain: "Ombrage", text: "Les stores remontent côté jardin, le soleil est passé." },
-    { time: "18:14", domain: "Accès", text: "La porte du garage s'ouvre à votre approche, l'alarme se désactive." },
-    { time: "18:15", domain: "Éclairage", text: "Lumière d'accueil dans l'entrée, votre musique reprend." },
-  ],
-  video: {
-    alt: "Un lampadaire s'allume doucement dans un séjour à la tombée de la nuit",
-    play: "Lire la vidéo",
-    pause: "Mettre la vidéo en pause",
-  },
 };

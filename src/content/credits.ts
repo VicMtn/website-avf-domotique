@@ -46,7 +46,7 @@ export const credits: Credit[] = [
   },
   // Vidéos provisoires. TODO : confirmer l'origine exacte de chaque séquence (voir CLAUDE.md).
   {
-    usage: "Vidéos d'ambiance (haut de page, bandeau « Vous rentrez »)",
+    usage: "Vidéo d'ambiance du haut de page",
     source: "Séquences provisoires réalisées à partir de visuels libres (Pexels ; kits open source Creative Tim)",
     license: "Licences Pexels et MIT",
   },

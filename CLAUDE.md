@@ -29,7 +29,7 @@ Site vitrine d'AVF Domotique Sàrl (Etoy, VD), **partenaire Loxone**. Stack, com
 - K6 Formulaire : listes « Votre bâtiment » et « Votre projet », bloc de coordonnées.
 - K7 Démo « pavé de verre » (Touch Pure Flex) : remplace la démo plan d'étage.
 - K8 Exemples professionnels compacts (Boutique, Restaurant, Bureaux + « Et chez vous ? »), libellés « Projet type ».
-- K9 Vidéo du héros + bandeau « Vous rentrez. Tout est déjà prêt. » : fichiers optimisés, poster, `muted`, `preload="none"`, image fixe si `prefers-reduced-motion`.
+- K9 Vidéo du héros (le bandeau « Vous arrivez. Tout est déjà prêt. » a été retiré ensuite) : fichiers optimisés, poster, `muted`, `preload="none"`, image fixe si `prefers-reduced-motion`.
 - K10 Barre d'action fixe sur mobile, footer avec plan du site et crédits, fallback sans JS.
 
 **À laisser de côté (D)**
@@ -59,5 +59,5 @@ Base : règle Loxone de ~200-250 CHF/m² pour un équipement complet (matériel 
 - **Téléphone** : pas de ligne pour l'instant. Ne rien afficher (pas de placeholder visible) ; prévoir le champ dans `src/content/site.ts` pour l'ajouter ensuite.
 - Photos et vidéos **provisoires** : à remplacer par nos réalisations.
 - Valeurs entre crochets dans `src/content/site.ts` (rue, UID, gérants, prestataire de messagerie).
-- Crédits (`src/content/credits.ts`) : nom des photographes Pexels et origine exacte des deux vidéos d'ambiance, à confirmer.
+- Crédits (`src/content/credits.ts`) : nom des photographes Pexels et origine exacte de la vidéo d'ambiance du haut de page, à confirmer.
 - Pages légales : à faire relire avant la mise en ligne.
