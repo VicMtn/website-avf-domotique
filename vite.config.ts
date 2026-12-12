@@ -9,7 +9,7 @@ import { canonicalUrl } from "./src/content/site.ts";
 
 /** Pages publiées, collectées pendant le rendu pour le sitemap */
 let renderedPaths: string[] = [];
-const NOT_INDEXED = ["/404", "/mentions-legales"];
+const NOT_INDEXED = ["/404"];
 
 export default defineConfig({
   plugins: [

@@ -19,7 +19,7 @@ export function usePageMeta({ title, description = site.description, shareTitle,
 
   useHead({
     title: fullTitle,
-    // Pas d'URL de référence pour une page exclue de l'index (404, mentions légales)
+    // Pas d'URL de référence pour une page exclue de l'index (404)
     link: noindex ? [] : [{ rel: "canonical", href: url }],
   });
   useSeoMeta({

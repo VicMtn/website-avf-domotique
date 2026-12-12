@@ -6,8 +6,8 @@ import AppPicture from "@/components/ui/AppPicture.vue";
 /**
  * Vidéo d'ambiance plein cadre, muette et en boucle, posée sur une image fixe.
  * - L'image fixe est rendue au pré-rendu : elle s'affiche sans script et sert d'image principale (LCP).
- * - La vidéo n'est chargée qu'après l'affichage, et jamais si le visiteur demande moins d'animations
- *   ou économise ses données.
+ * - La vidéo n'est chargée qu'une fois la page chargée et le navigateur au calme, et jamais si le visiteur
+ *   demande moins d'animations ou économise ses données.
  * - Un bouton permet de la mettre en pause (WCAG 2.2.2) ; elle s'arrête aussi hors de l'écran.
  */
 const props = withDefaults(
@@ -41,19 +41,29 @@ function toggle() {
   else video.value.pause();
 }
 
+/** Attend la fin du chargement de la page puis un moment calme : la vidéo ne concurrence rien d'important */
+function whenIdle(run: () => void) {
+  const idle = () =>
+    "requestIdleCallback" in window ? window.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500);
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+}
+
 onMounted(() => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (reduce || saveData) return;
-  enabled.value = true;
 
-  observer = new IntersectionObserver(([entry]) => {
-    if (!video.value) return;
-    if (entry?.isIntersecting && !userPaused.value) play();
-    else video.value.pause();
+  whenIdle(() => {
+    enabled.value = true;
+    observer = new IntersectionObserver(([entry]) => {
+      if (!video.value) return;
+      if (entry?.isIntersecting && !userPaused.value) play();
+      else video.value.pause();
+    });
+    // La balise <video> existe au rendu suivant
+    requestAnimationFrame(() => video.value && observer?.observe(video.value));
   });
-  // La balise <video> existe au rendu suivant
-  requestAnimationFrame(() => video.value && observer?.observe(video.value));
 });
 onBeforeUnmount(() => observer?.disconnect());
 </script>

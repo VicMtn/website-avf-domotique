@@ -7,7 +7,6 @@ import { site } from "@/content/site";
 usePageMeta({
   title: "Mentions légales",
   description: `Mentions légales du site ${site.url.replace("https://", "")} : éditeur, hébergement, marques et crédits.`,
-  noindex: true,
 });
 </script>
 
