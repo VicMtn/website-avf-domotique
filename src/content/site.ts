@@ -75,11 +75,12 @@ export const footer = {
     { label: "Questions", to: "/#faq" },
   ],
   contactTitle: "Contact",
-  infoTitle: "Informations",
   info: [
     { label: "Mentions légales et crédits", to: "/mentions-legales" },
     { label: "Confidentialité", to: "/confidentialite" },
   ],
   trademark: "Loxone est une marque de Loxone Electronics GmbH.",
   provisional: "Photos et vidéos provisoires : crédits dans les mentions légales.",
+  /** Signature du développeur du site */
+  madeBy: { prefix: "made by", name: "vicmtn", href: "https://www.montavon.dev" },
 };
