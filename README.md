@@ -26,7 +26,7 @@ Palette, règles d'usage et contrastes : voir [`CHARTE.md`](CHARTE.md).
 - `src/pages/` : une page par route (`routes.ts`) ; l'accueil assemble les sections.
 - `src/components/sections/` : une section de l'accueil par fichier, dans l'ordre de la page.
 - `src/components/demo/` : démo « pavé de verre » (pavé et pièce dessinée), logique dans `src/composables/useRoomDemo.ts`.
-- `src/components/loxone/` : schéma du boîtier central, film YouTube chargé au clic.
+- `src/components/loxone/` : film YouTube chargé au clic.
 - `src/components/layout/` : en-tête, pied de page, barre de réservation mobile.
 - `src/components/ui/` : petits composants réutilisables (image responsive, vidéo d'ambiance, en-tête de section…).
 - `src/composables/` : logique partagée (métadonnées, défilement, section active, démo).

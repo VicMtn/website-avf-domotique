@@ -46,7 +46,7 @@ export const faq: Faq[] = [
   },
   {
     q: "Mes données restent-elles chez moi ?",
-    a: "Oui. Les réglages et l'historique sont enregistrés dans le boîtier installé chez vous, pas sur un serveur extérieur. L'accès à distance est chiffré et vous décidez qui y a droit.",
+    a: "Oui. Les réglages et l'historique sont enregistrés dans le Miniserver installé chez vous, pas sur un serveur extérieur. L'accès à distance est chiffré et vous décidez qui y a droit.",
   },
   {
     q: "Proposez-vous un contrat de maintenance ?",

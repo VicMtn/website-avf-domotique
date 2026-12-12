@@ -1,34 +1,52 @@
-/** Section « Le système que nous installons : Loxone » et bandeau « Vous rentrez » */
+/** Section « Le système que nous installons : Loxone » et bandeau « Vous arrivez » */
 
 export const loxone = {
   head: {
     eyebrow: "Partenaire Loxone",
-    title: "Le système que nous installons : Loxone.",
-    lead: "Loxone est un fabricant autrichien d'automatisation du bâtiment. Un seul système relie l'éclairage, les ombrages, le chauffage, l'énergie et la sécurité. Partenaires Loxone, nous le concevons, l'installons et l'entretenons chez vous.",
+    title: "Le système que nous installons\u00a0: Loxone.",
+    lead: "Loxone est un fabricant autrichien d'automatisation du bâtiment. Un seul système, piloté par un Miniserver, relie tout ce qui fait le confort et l'énergie d'un bâtiment. Partenaires Loxone, nous le concevons, l'installons et l'entretenons chez vous.",
   },
   stepsTitle: "Comment ça marche",
   steps: [
     {
-      place: "Au plafond",
+      place: "Au plafond et aux murs",
       title: "Des capteurs mesurent.",
-      text: "Le détecteur de présence sait si la pièce est occupée et s'il y fait assez clair. D'autres capteurs suivent la température et l'humidité.",
+      text: "Présence, luminosité, température, humidité, vent\u00a0: le bâtiment sait ce qui se passe, pièce par pièce.",
     },
     {
       place: "Dans le tableau électrique",
-      title: "Le boîtier central décide.",
-      text: "Chez Loxone, il s'appelle le Miniserver. De la taille d'une main, il applique vos réglages, jour et nuit.",
+      title: "Le Miniserver décide.",
+      text: "Le cerveau de l'installation, de la taille d'une main. Il applique vos réglages jour et nuit, même sans internet.",
     },
     {
-      place: "Au mur et dans votre poche",
-      title: "La maison agit, vous gardez la main.",
-      text: "Lumière, ombrages et chauffage se règlent seuls. Le pavé au mur et l'application, chez vous comme en voyage, vous laissent tout changer.",
+      place: "Partout dans le bâtiment",
+      title: "Tout agit, vous gardez la main.",
+      text: "Lumière, ombrages, chauffage et le reste se règlent seuls. Un interrupteur ou l'application suffisent pour changer d'avis.",
     },
   ],
-  figure: {
-    title: "Le boîtier central",
-    text: "Un seul boîtier pilote toute la maison.",
-    description:
-      "Schéma : un boîtier central posé sur une plaque, relié à quatre modules : un spot, un store à lamelles, un thermostat et un panneau solaire.",
+  /** Les cinq piliers, puis tout ce que le Miniserver sait piloter en plus */
+  scope: {
+    title: "Cinq piliers. Et bien plus encore.",
+    lead: "Éclairage, ombrages, climat, énergie et sécurité sont la base. Mais le Miniserver pilote presque tout ce qui se branche dans un bâtiment, et le fait travailler ensemble.",
+    pillarsLabel: "La base",
+    pillars: ["Éclairage", "Ombrages", "Climat", "Énergie", "Accès et sécurité"],
+    moreLabel: "Et aussi",
+    more: [
+      { id: "audio", label: "Audio multiroom" },
+      { id: "arrosage", label: "Arrosage du jardin" },
+      { id: "piscine", label: "Piscine" },
+      { id: "sauna", label: "Sauna" },
+      { id: "ventilation", label: "Ventilation et qualité de l'air" },
+      { id: "recharge", label: "Recharge de la voiture" },
+      { id: "portail", label: "Portail et porte de garage" },
+      { id: "portier", label: "Portier vidéo" },
+      { id: "exterieur", label: "Éclairage extérieur" },
+      { id: "pergola", label: "Pergola et stores de terrasse" },
+      { id: "electromenager", label: "Électroménager" },
+      { id: "comptage", label: "Comptage d'énergie" },
+    ],
+    outro:
+      "Une idée qui n'est pas dans la liste\u00a0? Parlez-nous-en\u00a0: dans la plupart des cas, elle se raccorde.",
   },
   film: {
     /** Identifiant YouTube */
@@ -65,10 +83,10 @@ export const loxone = {
       items: [
         {
           title: "Une seule marque au cœur.",
-          text: "Le boîtier central et ses modules viennent de Loxone. Tous les objets connectés du commerce ne s'y raccordent pas.",
+          text: "Le Miniserver et ses modules viennent de Loxone. Tous les objets connectés du commerce ne s'y raccordent pas.",
         },
         {
-          title: "Un boîtier central.",
+          title: "Un Miniserver au cœur.",
           text: "Tout passe par lui : c'est l'élément à protéger et à sauvegarder.",
         },
         {

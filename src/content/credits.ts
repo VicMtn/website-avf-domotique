@@ -58,12 +58,6 @@ export const credits: Credit[] = [
     license: "Tous droits réservés à Loxone, reproduit pour renvoyer vers leur film",
   },
   {
-    usage: "Schéma du boîtier central",
-    author: "Lucas Marques",
-    source: "moteur de dessin Hairline",
-    license: "Licence MIT",
-  },
-  {
     usage: "Police de caractères Geist",
     author: "Vercel",
     source: "Geist",
