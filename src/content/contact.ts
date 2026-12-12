@@ -15,6 +15,22 @@ export const coordinates = [
   { label: "Zone", value: site.area },
 ];
 
+/** Type de bâtiment proposé dans le formulaire (la valeur part dans l'e-mail sous son libellé) */
+export const profiles = [
+  { value: "residence", label: "Villa ou appartement" },
+  { value: "commerce", label: "Commerce" },
+  { value: "hotellerie", label: "Bar, restaurant, hôtel" },
+  { value: "entreprise", label: "Bureaux, atelier, halle" },
+  { value: "autre", label: "Architecte ou gérance" },
+] as const;
+
+export const projectTypes = [
+  "Construction neuve",
+  "Rénovation",
+  "Extension d'une installation Loxone",
+  "Maintenance",
+] as const;
+
 export const formText = {
   labels: {
     name: "Nom et prénom",

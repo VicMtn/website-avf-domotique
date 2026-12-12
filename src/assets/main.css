@@ -171,9 +171,6 @@
 @utility band-pad {
   padding-block: var(--section-s);
 }
-@utility gap-cols {
-  gap: var(--gap);
-}
 /* Rangée de cartes à faire défiler au doigt (mobile), qui déborde jusqu'aux bords de l'écran */
 @utility swipe {
   display: flex;
@@ -199,9 +196,6 @@
   /* Surtitre de section */
   .eyebrow {
     @apply text-[13px] font-medium tracking-[0.08em] text-muted uppercase;
-  }
-  .lead {
-    @apply text-lead text-ink-2;
   }
 
   /* Liens de navigation : trait qui se dessine au survol (et sur la section active) */

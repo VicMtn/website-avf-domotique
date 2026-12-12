@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import ContactForm from "./ContactForm.vue";
-import { contactDraft } from "@/composables/contactDraft";
 
 const send = vi.fn();
 vi.mock("@/services/contact", async (orig) => ({
@@ -21,7 +20,6 @@ async function fill(w: ReturnType<typeof factory>) {
 describe("ContactForm", () => {
   beforeEach(() => {
     send.mockReset();
-    contactDraft.profile = "residence";
   });
 
   it("bloque l'envoi et signale les champs manquants", async () => {
@@ -64,12 +62,5 @@ describe("ContactForm", () => {
     const alert = w.find("[role=alert]");
     expect(alert.text()).toContain("(500)");
     expect(alert.find("a").attributes("href")).toMatch(/^mailto:info@avf-domotique\.ch/);
-  });
-
-  it("reprend le type de bâtiment pré-sélectionné", async () => {
-    const w = factory();
-    contactDraft.profile = "commerce";
-    await flushPromises();
-    expect((w.find("select[name=profile]").element as HTMLSelectElement).value).toBe("commerce");
   });
 });

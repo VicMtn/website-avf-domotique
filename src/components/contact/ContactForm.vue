@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useTemplateRef, watch } from "vue";
-import { contactDraft, profiles, projectTypes } from "@/composables/contactDraft";
+import { computed, nextTick, reactive, ref, useTemplateRef } from "vue";
 import { ContactError, sendContactRequest } from "@/services/contact";
-import { formText as t } from "@/content/contact";
+import { formText as t, profiles, projectTypes } from "@/content/contact";
 import { site } from "@/content/site";
 
 type Field = "name" | "email" | "message";
@@ -13,7 +12,7 @@ const form = reactive({
   company: "",
   email: "",
   phone: "",
-  profile: contactDraft.profile as string,
+  profile: profiles[0].value as string,
   project: projectTypes[0] as string,
   message: "",
   /** Champ piège : invisible pour les humains, rempli par les robots */
@@ -25,12 +24,6 @@ const status = ref<Status>("idle");
 const errorMessage = ref("");
 const formEl = useTemplateRef<HTMLFormElement>("formEl");
 const doneEl = useTemplateRef<HTMLElement>("doneEl");
-
-// Type de bâtiment pré-sélectionné ailleurs sur la page
-watch(
-  () => contactDraft.profile,
-  (p) => (form.profile = p),
-);
 
 function validate(): boolean {
   errors.name = form.name.trim() ? undefined : t.errors.name;

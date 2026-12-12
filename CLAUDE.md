@@ -10,7 +10,7 @@ Site vitrine d'AVF Domotique Sàrl (Etoy, VD), installateur Loxone. Stack, comma
 - Les textes vivent dans `src/content/`, pas en dur dans les composants.
 - Typographie française : espace insécable (U+00A0) avant `: ; ? ! %` et `°C`, après `«` et avant `»`.
 
-## Refonte V46 (en cours)
+## Refonte V46 (implémentée, décembre 2026)
 
 `AVF-DOMOTIQUE.CH.V46.html` (non versionné, ignoré par git) est un build d'une version plus avancée du site. Il sert de **référence** : on réimplémente proprement dans le repo, on ne copie pas le bundle.
 

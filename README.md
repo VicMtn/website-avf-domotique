@@ -22,13 +22,24 @@ Palette, règles d'usage et contrastes : voir [`CHARTE.md`](CHARTE.md).
 
 ## Structure
 
-- `src/content/` : textes et données (coordonnées, navigation…). **Les valeurs entre crochets sont à compléter.**
-- `src/composables/` : logique partagée (métadonnées, section active, brouillon du formulaire)
-- `src/pages/` : une page par route (`routes.ts`)
-- `src/components/layout/` : en-tête, pied de page
-- `src/components/ui/` : petits composants réutilisables
-- `src/assets/main.css` : thème daisyUI `avf` et styles de base
-- `public/` : fichiers copiés tels quels (`favicon.svg`, `.htaccess`, `robots.txt`)
+- `src/content/` : **tous les textes et données**, une fiche par section (`hero.ts`, `demo.ts`, `domains.ts`, `budget.ts`, `faq.ts`…), plus `site.ts` (coordonnées, navigation, pied de page) et `credits.ts` (crédits des visuels). **Les valeurs entre crochets sont à compléter.**
+- `src/pages/` : une page par route (`routes.ts`) ; l'accueil assemble les sections.
+- `src/components/sections/` : une section de l'accueil par fichier, dans l'ordre de la page.
+- `src/components/demo/` : démo « pavé de verre » (pavé et pièce dessinée), logique dans `src/composables/useRoomDemo.ts`.
+- `src/components/loxone/` : schéma du boîtier central, film YouTube chargé au clic.
+- `src/components/layout/` : en-tête, pied de page, barre de réservation mobile.
+- `src/components/ui/` : petits composants réutilisables (image responsive, vidéo d'ambiance, en-tête de section…).
+- `src/composables/` : logique partagée (métadonnées, défilement, section active, démo).
+- `src/assets/` : `main.css` (thème daisyUI `avf`, jetons de la charte), `img/` et `video/` (visuels **provisoires**, voir `img/CREDITS.md`).
+- `public/` : fichiers copiés tels quels (`favicon.svg`, `og-image.jpg`, `.htaccess`, `robots.txt`).
+
+Décisions de la refonte, points à compléter (téléphone, crédits, prix) : voir [`CLAUDE.md`](CLAUDE.md).
+
+### Images et vidéos
+
+- Photos : importer avec `?w=…&picture` et afficher avec `<AppPicture>` (AVIF, WebP et JPEG générés au build).
+- Vidéos d'ambiance : MP4 H.264 sans son, 720p, `-movflags +faststart`, avec une image fixe extraite de la vidéo ; afficher avec `<AmbientVideo>`.
+- Chaque visuel ajouté ou remplacé se crédite dans `src/content/credits.ts` (affiché dans les mentions légales).
 
 ## Mise en ligne (Infomaniak)
 
@@ -50,7 +61,7 @@ Palette, règles d'usage et contrastes : voir [`CHARTE.md`](CHARTE.md).
 3. Envoyer **le contenu** de `dist/` (pas le dossier lui-même) dans le dossier racine du site, via le **WebFTP** du Manager Infomaniak :
    - activer l'affichage des fichiers cachés, pour voir et remplacer `.htaccess` ;
    - supprimer l'ancien contenu du dossier racine (les fichiers de `assets/` changent de nom à chaque build) ;
-   - déposer le contenu de `dist/` en conservant l'arborescence : `index.html`, `.htaccess`, `404/`, `assets/`, `confidentialite/`, `mentions-legales/`, `favicon.svg`, `og-image.jpg`, `robots.txt`, `sitemap.xml`.
+   - déposer le contenu de `dist/` en conservant l'arborescence : `index.html`, `.htaccess`, `404/`, `assets/` (images et vidéos comprises), `confidentialite/`, `mentions-legales/`, `favicon.svg`, `og-image.jpg`, `robots.txt`, `sitemap.xml`.
    - Plus rapide si le WebFTP sait extraire une archive : créer le zip **depuis l'intérieur** de `dist/` (`cd dist && zip -r ../site.zip . && cd ..`), le déposer à la racine, l'extraire, puis supprimer `site.zip`.
 
 ### Vérifications après mise en ligne
