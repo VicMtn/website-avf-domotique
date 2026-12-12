@@ -4,13 +4,13 @@ La liste des crédits, affichée dans les mentions légales, se trouve dans **`s
 
 **Tous les visuels de ce dossier et de `../video/` sont provisoires : à remplacer par des photos et vidéos de nos propres réalisations.** À chaque remplacement, mettre à jour `credits.ts`.
 
-| Fichier                                                                            | Origine                                   |
-| ---------------------------------------------------------------------------------- | ----------------------------------------- |
-| `living-evening.jpg`, `blinds-sun.jpg`, `bay-window.jpg`, `solar-roof.jpg`         | Pexels (numéros dans `credits.ts`)        |
-| `boutique.jpg`, `restaurant.jpg`, `offices.jpg`                                    | Pexels (numéros dans `credits.ts`)        |
-| `home-dusk.jpg`                                                                    | Unsplash, Roberto Nickson                 |
-| `loxone-film.jpg`                                                                  | Miniature YouTube du film Loxone          |
-| `hero-poster.jpg`, `retour-poster.jpg`, `../video/hero.mp4`, `../video/retour.mp4` | Séquences reprises de la V46, à confirmer |
+| Fichier                                                                            | Origine                                             |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `living-evening.jpg`, `blinds-sun.jpg`, `bay-window.jpg`, `solar-roof.jpg`         | Pexels (numéros dans `credits.ts`)                  |
+| `boutique.jpg`, `restaurant.jpg`, `offices.jpg`                                    | Pexels (numéros dans `credits.ts`)                  |
+| `home-dusk.jpg`                                                                    | Unsplash, Roberto Nickson                           |
+| `loxone-film.jpg`                                                                  | Miniature YouTube du film Loxone (Estavayer-le-Lac) |
+| `hero-poster.jpg`, `retour-poster.jpg`, `../video/hero.mp4`, `../video/retour.mp4` | Séquences reprises de la V46, à confirmer           |
 
 ## À vérifier
 

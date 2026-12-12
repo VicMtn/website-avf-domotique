@@ -35,7 +35,7 @@ function start(e: MouseEvent) {
     />
     <a
       v-else
-      class="group absolute inset-0 flex items-end focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-on-night"
+      class="group absolute inset-0 flex items-end justify-end focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-on-night"
       :href="watchUrl"
       target="_blank"
       rel="noopener"
@@ -47,16 +47,15 @@ function start(e: MouseEvent) {
         sizes="(min-width: 64rem) 60vw, 100vw"
         img-class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-(--ease-standard) group-hover:scale-[1.02]"
       />
-      <span class="absolute inset-0 bg-linear-to-t from-night/70 to-transparent to-40%" aria-hidden="true" />
-      <span class="relative flex w-full items-center gap-4 p-5 sm:gap-5 sm:p-8">
+      <span class="relative flex items-center gap-3 p-4 sm:p-6">
         <span
-          class="grid size-14 flex-none place-items-center rounded-full bg-on-night text-night transition-transform duration-300 group-hover:scale-105 sm:size-16"
+          class="grid size-12 flex-none place-items-center rounded-full bg-night text-on-night shadow-lg transition-transform duration-300 group-hover:scale-105 sm:size-16"
           aria-hidden="true"
         >
           <svg viewBox="0 0 12 12" class="ml-0.5 size-4 fill-current"><path d="M2 1l9 5-9 5z" /></svg>
         </span>
         <!-- L'aperçu porte déjà le titre du film : la légende reste pour les lecteurs d'écran -->
-        <span class="rounded-full bg-night/75 px-3 py-1 font-medium backdrop-blur"
+        <span class="rounded-full bg-night/75 px-3 py-1 font-medium backdrop-blur max-sm:sr-only"
           >{{ play }}<span class="sr-only"> : {{ caption }}</span></span
         >
       </span>

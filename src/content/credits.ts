@@ -53,8 +53,8 @@ export const credits: Credit[] = [
   {
     usage: "Film et aperçu, section Loxone",
     author: "Loxone Electronics GmbH",
-    source: "chaîne YouTube LOXONE FR",
-    href: "https://www.youtube.com/watch?v=cLo-cGVJqdM",
+    source: "« Quand la maison pense avec vous à Estavayer-le-Lac », chaîne YouTube LOXONE FR",
+    href: "https://www.youtube.com/watch?v=Y5Ol6X2HDeE",
     license: "Tous droits réservés à Loxone, reproduit pour renvoyer vers leur film",
   },
   {

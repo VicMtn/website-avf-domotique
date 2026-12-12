@@ -32,11 +32,11 @@ export const loxone = {
   },
   film: {
     /** Identifiant YouTube */
-    id: "cLo-cGVJqdM",
-    title: "Loxone, filmé dans une vraie maison",
-    text: "Un film de Loxone : une maison existante, équipée pièce après pièce. Éclairage, ombrages, musique.",
-    caption: "Rénovation domotique : une maison devenue entièrement automatisée",
-    meta: "LOXONE FR, sur YouTube. Janvier 2026.",
+    id: "Y5Ol6X2HDeE",
+    title: "Loxone, filmé chez des Romands",
+    text: "Un film de Loxone tourné à Estavayer-le-Lac (FR)\u00a0: éclairage, ombrages, accès, sécurité, audio et énergie solaire travaillent ensemble, en arrière-plan.",
+    caption: "Quand la maison pense avec vous à Estavayer-le-Lac",
+    meta: "Loxone, sur YouTube. Août 2026.",
     play: "Lire le film",
     note: "La vidéo se charge depuis YouTube (mode sans cookies) au moment où vous la lancez.",
   },
@@ -83,6 +83,16 @@ export const loxone = {
 export const statement = {
   label: "Le retour à la maison",
   lines: ["Vous rentrez.", "Tout est déjà prêt."],
+  lead: "Pendant votre trajet, la maison s'est préparée. Vous n'avez touché à rien.",
+  timelineTitle: "Avant votre arrivée",
+  /** Ce que la maison fait seule avant le retour : heure, domaine, action */
+  timeline: [
+    { time: "17:30", domain: "Climat", text: "Le chauffage remonte\u00a0: 21\u00a0°C au séjour à votre arrivée." },
+    { time: "17:45", domain: "Énergie", text: "La voiture finit de charger avec le solaire de l'après-midi." },
+    { time: "18:10", domain: "Ombrage", text: "Les stores remontent côté jardin, le soleil est passé." },
+    { time: "18:14", domain: "Accès", text: "La porte du garage s'ouvre à votre approche, l'alarme se désactive." },
+    { time: "18:15", domain: "Éclairage", text: "Lumière d'accueil dans l'entrée, votre musique reprend." },
+  ],
   video: {
     alt: "Un lampadaire s'allume doucement dans un séjour à la tombée de la nuit",
     play: "Lire la vidéo",
