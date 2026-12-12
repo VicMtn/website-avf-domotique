@@ -29,7 +29,7 @@ export const ranges: PriceRange[] = [
     to: 150,
     exampleArea: 120,
     includes: [
-      "Boîtier central et modules sans fil",
+      "Miniserver et modules sans fil",
       "Éclairage et ombrages des pièces de vie",
       "Programmation, mise en service et prise en main",
     ],
