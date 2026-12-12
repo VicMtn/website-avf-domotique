@@ -4,6 +4,7 @@ import {
   demo,
   initialRoom,
   scenes,
+  soundScenes,
   type KeyId,
   type RoomState,
   type Scene,
@@ -19,29 +20,19 @@ const TAP_MS = 300;
 /** Flèche maintenue sur un autre réglage : premier pas, puis répétition */
 const REPEAT_DELAY_MS = 450;
 const REPEAT_MS = 200;
-/** Durée d'affichage d'un message bref sur l'écran du pavé */
+/** Durée d'affichage d'un message bref sur l'écran du pavé (scénario) */
 const FLASH_MS = 1400;
-/** Durée de chaque moment du mode Auto */
-const MOMENT_MS = 4200;
+/** Après une commande, l'écran montre la valeur réglée, puis revient à l'heure */
+const VALUE_MS = 5000;
+/** Durée de chaque moment de la journée automatique */
+export const MOMENT_MS = 4200;
+/** Après une reprise en main, la maison reprend son programme au moment suivant */
+export const RESUME_MS = 9000;
 
 export type Arrow = "up" | "down";
 
 type Outcome =
-  | "lightOff"
-  | "lightAt"
-  | "shadesSelected"
-  | "shades"
-  | "climate"
-  | "musicOn"
-  | "musicOff"
-  | "tvOn"
-  | "tvOff"
-  | "volume"
-  | "nothing"
-  | "auto"
-  | "autoEnd"
-  | "autoStop"
-  | Scene;
+  "lightOff" | "lightAt" | "shadesSelected" | "shades" | "climate" | "volume" | "nothing" | "sceneOff" | Scene;
 
 const clamp = (n: number, min = 0, max = 100) => Math.min(max, Math.max(min, n));
 const fill = (text: string, values: Record<string, string | number>) =>
@@ -53,9 +44,10 @@ const isScene = (k: KeyId): k is Scene => k in scenes;
 const decimal = (n: number) => n.toFixed(1).replace(".", ",");
 
 /**
- * État et commandes de la démo, sur le principe du Touch Pure Flex :
- * une pression active la commande et la sélectionne ; les flèches règlent la fonction sélectionnée
- * (intensité, position des ombrages, température, volume). Scénarios et mode Auto en plus.
+ * État et commandes de la démo.
+ * Par défaut, la maison suit seule sa journée (programme automatique, en boucle), comme une installation Loxone.
+ * Le pavé (Touch Pure Flex) sert à reprendre la main : une pression active et sélectionne une fonction,
+ * les flèches la règlent. Après une reprise en main, le programme reprend au moment suivant.
  */
 export function useRoomDemo() {
   const light = ref(initialRoom.light);
@@ -70,18 +62,25 @@ export function useRoomDemo() {
   /** Fonction que règlent les flèches */
   const selected = ref<Target>("lumiere");
   const activeScene = ref<Scene | null>(null);
-  /** Index du moment en cours du mode Auto, null hors mode Auto */
-  const momentIndex = ref<number | null>(null);
+  /** Dernier scénario arrêté par une seconde pression (pour l'annonce) */
+  const offScene = ref<Scene | null>(null);
+
+  /** Journée automatique : moment affiché, programme en marche ou en pause */
+  const momentIndex = ref(0);
+  const playing = ref(false);
+  /** Le visiteur a repris la main : le programme attend le moment suivant */
+  const overridden = ref(false);
+
   const outcome = ref<Outcome | null>(null);
-  /** Le visiteur a interrompu le mode Auto */
-  const tookOver = ref(false);
   /** Dernière touche pressée et compteur d'appuis : relance le rétroéclairage de la touche */
   const last = ref<KeyId | null>(null);
   const presses = ref(0);
   /** Ombrages en mouvement continu (pas de transition CSS pendant ce temps) */
   const adjusting = ref(false);
-  /** Message bref de l'écran (scénario, mode Auto) */
+  /** Message bref de l'écran (scénario) */
   const flash = ref<string | null>(null);
+  /** L'écran montre la valeur de la fonction sélectionnée (sinon l'heure) */
+  const showValue = ref(false);
 
   let frame = 0;
   let lastTick = 0;
@@ -91,9 +90,11 @@ export function useRoomDemo() {
   let holdStart = 0;
   let repeat: ReturnType<typeof setTimeout> | undefined;
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
-  let autoTimer: ReturnType<typeof setTimeout> | undefined;
+  let valueTimer: ReturnType<typeof setTimeout> | undefined;
+  let dayTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const moment = computed(() => (momentIndex.value === null ? null : (demo.moments[momentIndex.value] ?? null)));
+  const moment = computed(() => demo.moments[momentIndex.value]!);
+  const nextMoment = computed(() => demo.moments[(momentIndex.value + 1) % demo.moments.length]!);
   const film = computed(() => tv.value && sound.value === "film");
   const shadePct = computed(() => Math.round(shade.value));
 
@@ -107,37 +108,66 @@ export function useRoomDemo() {
     if (state.tv !== undefined) tv.value = state.tv;
   }
 
+  // La pièce démarre dans l'ambiance du premier moment de la journée
+  apply(demo.moments[0]!.room);
+
   function showFlash(text: string) {
     flash.value = text;
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => (flash.value = null), FLASH_MS);
   }
 
-  /** Arrête le mode Auto ; vrai s'il tournait */
-  function stopAuto() {
-    clearTimeout(autoTimer);
-    const wasRunning = momentIndex.value !== null;
-    momentIndex.value = null;
-    return wasRunning;
+  function revealValue() {
+    showValue.value = true;
+    clearTimeout(valueTimer);
+    valueTimer = setTimeout(() => (showValue.value = false), VALUE_MS);
   }
 
-  function runMoment(i: number) {
-    const m = demo.moments[i];
-    if (!m) {
-      momentIndex.value = null;
-      outcome.value = "autoEnd";
-      return;
-    }
-    momentIndex.value = i;
-    apply(m.room);
-    outcome.value = "auto";
-    autoTimer = setTimeout(() => runMoment(i + 1), MOMENT_MS);
+  // ——— Journée automatique ———
+
+  /** Affiche un moment de la journée et applique son ambiance */
+  function enterMoment(i: number) {
+    momentIndex.value = (i + demo.moments.length) % demo.moments.length;
+    overridden.value = false;
+    activeScene.value = null;
+    outcome.value = null;
+    stopShade();
+    apply(moment.value.room);
   }
 
-  /** Toute commande manuelle interrompt le mode Auto et le scénario en cours */
+  function schedule(ms: number) {
+    clearTimeout(dayTimer);
+    if (!playing.value) return;
+    dayTimer = setTimeout(() => {
+      enterMoment(momentIndex.value + 1);
+      schedule(MOMENT_MS);
+    }, ms);
+  }
+
+  /** Lance la journée automatique (section visible) */
+  function play() {
+    if (playing.value) return;
+    playing.value = true;
+    if (!overridden.value) apply(moment.value.room);
+    schedule(overridden.value ? RESUME_MS : MOMENT_MS);
+  }
+
+  function pause() {
+    playing.value = false;
+    clearTimeout(dayTimer);
+  }
+
+  /** Saute à un moment de la frise */
+  function goTo(i: number) {
+    enterMoment(i);
+    schedule(MOMENT_MS);
+  }
+
+  /** Commande manuelle : le programme attend, puis reprend au moment suivant */
   function takeHand(keepScene = false) {
-    tookOver.value = stopAuto();
+    overridden.value = true;
     if (!keepScene) activeScene.value = null;
+    schedule(RESUME_MS);
   }
 
   // ——— Touches ———
@@ -147,30 +177,29 @@ export function useRoomDemo() {
     stopRepeat();
     last.value = key;
     presses.value += 1;
-
-    if (key === "auto") {
-      tookOver.value = false;
-      activeScene.value = null;
-      if (stopAuto()) outcome.value = "autoStop";
-      else {
-        showFlash(demo.matrix.auto);
-        runMoment(0);
-      }
-      return;
-    }
-
-    takeHand(isScene(key));
+    flash.value = null;
 
     if (isScene(key)) {
+      takeHand(true);
+      // Seconde pression sur un scénario en cours : il s'arrête (son et télé coupés)
+      if (activeScene.value === key && key !== "nuit" && key !== "depart") {
+        apply({ sound: "off", tv: false });
+        activeScene.value = null;
+        offScene.value = key;
+        outcome.value = "sceneOff";
+        return;
+      }
       apply(scenes[key]);
       activeScene.value = key;
       outcome.value = key;
+      if (soundScenes.includes(key)) selected.value = "volume";
       showFlash(demo.matrix[key]);
       return;
     }
 
+    takeHand();
     selected.value = key;
-    flash.value = null;
+    revealValue();
     switch (key) {
       case "lumiere":
         if (light.value > 0) {
@@ -188,21 +217,12 @@ export function useRoomDemo() {
       case "climat":
         outcome.value = "climate";
         break;
-      case "musique":
-        sound.value = sound.value === "music" ? "off" : "music";
-        outcome.value = sound.value === "music" ? "musicOn" : "musicOff";
-        break;
-      case "tele":
-        tv.value = !tv.value;
-        if (!tv.value && sound.value === "film") sound.value = "off";
-        outcome.value = tv.value ? "tvOn" : "tvOff";
-        break;
     }
   }
 
-  // ——— Flèches : réglage de la fonction sélectionnée ———
+  // ——— Flèches : réglage de la fonction sélectionnée (ou de celle qu'impose la commande) ———
 
-  /** Un pas de réglage ; faux si la fonction est éteinte */
+  /** Un pas de réglage de la fonction sélectionnée ; faux si elle est éteinte */
   function step(arrow: Arrow): boolean {
     const sign = arrow === "up" ? 1 : -1;
     switch (selected.value) {
@@ -216,11 +236,8 @@ export function useRoomDemo() {
         setpoint.value = clamp(setpoint.value + sign * c.setpointStep, c.setpointMin, c.setpointMax);
         outcome.value = "climate";
         return true;
-      case "musique":
+      case "volume":
         if (sound.value === "off") return off();
-        return changeVolume(sign);
-      case "tele":
-        if (!tv.value) return off();
         return changeVolume(sign);
       default:
         return false;
@@ -241,10 +258,18 @@ export function useRoomDemo() {
     repeat = undefined;
   }
 
+  /** La commande impose sa fonction (Touch Pure, application) ou règle celle sélectionnée (Touch Pure Flex) */
+  function target(t?: Target) {
+    if (t) selected.value = t;
+  }
+
   /** Doigt posé sur une flèche */
-  function arrowDown(arrow: Arrow) {
-    takeHand();
+  function arrowDown(arrow: Arrow, t?: Target) {
+    target(t);
+    // Régler le volume d'un scénario ne l'interrompt pas
+    takeHand(selected.value === "volume");
     flash.value = null;
+    revealValue();
     if (selected.value === "ombrage") return holdShade(arrow === "down" ? 1 : -1);
     stopRepeat();
     if (!step(arrow)) return;
@@ -261,11 +286,22 @@ export function useRoomDemo() {
   }
 
   /** Flèche activée au clavier (Entrée, Espace) : course complète des ombrages, sinon un pas */
-  function arrowKey(arrow: Arrow) {
-    takeHand();
+  function arrowKey(arrow: Arrow, t?: Target) {
+    target(t);
+    // Régler le volume d'un scénario ne l'interrompt pas
+    takeHand(selected.value === "volume");
     flash.value = null;
+    revealValue();
     if (selected.value === "ombrage") travelShade(arrow === "down" ? 1 : -1);
     else step(arrow);
+  }
+
+  /** Bouton « stop » des ombrages (application) */
+  function stopShades() {
+    target("ombrage");
+    takeHand();
+    stopShade();
+    outcome.value = "shades";
   }
 
   // ——— Ombrages : appui bref = course complète, appui maintenu = arrêt au relâchement ———
@@ -348,25 +384,24 @@ export function useRoomDemo() {
         : fill(demo.shadeStates.partial, { n: p });
   });
   const soundLabel = computed(() => fill(demo.soundStates[sound.value], { v: volume.value }));
-  const climateLabel = computed(() => `${decimal(setpoint.value)} °C`);
+  const climateLabel = computed(() => `${decimal(setpoint.value)}\u00a0°C`);
 
-  /** Écran à matrice LED : la valeur de la fonction sélectionnée */
+  /** Écran à matrice LED : l'heure au repos, la valeur de la fonction après une commande */
   const display = computed(() => {
-    if (adjusting.value || (selected.value === "ombrage" && !flash.value && !moment.value)) return `${shadePct.value}%`;
+    if (adjusting.value) return `${shadePct.value}%`;
     if (flash.value) return flash.value;
-    if (moment.value) return moment.value.time;
-    const vol = `${demo.matrix.volume}${String(volume.value).padStart(2, " ")}`;
+    if (!showValue.value) return moment.value.time;
+    const vol = `${demo.matrix.volume}${String(volume.value).padStart(2, "\u2007")}`;
     switch (selected.value) {
       case "lumiere":
         return light.value === 0 ? demo.matrix.off : `${light.value}%`;
+      case "ombrage":
+        return `${shadePct.value}%`;
       case "climat":
         return `${decimal(setpoint.value)}°`;
-      case "musique":
-        return sound.value === "off" ? demo.matrix.off : vol;
-      case "tele":
-        return tv.value ? vol : demo.matrix.off;
       default:
-        return "";
+        // Volume
+        return sound.value === "off" ? demo.matrix.off : vol;
     }
   });
 
@@ -375,22 +410,24 @@ export function useRoomDemo() {
     lumiere: light.value > 0,
     ombrage: selected.value === "ombrage",
     climat: selected.value === "climat",
-    musique: sound.value === "music",
-    tele: tv.value,
-    auto: moment.value !== null,
+    musique: activeScene.value === "musique",
+    tele: activeScene.value === "tele",
     cinema: activeScene.value === "cinema",
+    repas: activeScene.value === "repas",
     nuit: activeScene.value === "nuit",
     depart: activeScene.value === "depart",
   }));
 
   const message = computed<{ head?: string; text: string; aside?: string }>(() => {
     const m = moment.value;
-    if (m) return { head: `${m.time} · ${m.label}`, text: m.with, aside: m.without };
-    const say = (text: string) => ({ text: tookOver.value ? `${demo.messages.takeOver} ${text}` : text });
     const msg = demo.messages;
+    if (!overridden.value) return { head: `${m.time} · ${m.label}`, text: m.with, aside: m.without };
+    const resume = playing.value
+      ? fill(msg.resume, { time: nextMoment.value.time, label: nextMoment.value.label.toLowerCase() })
+      : undefined;
+    const say = (text: string) => ({ head: msg.takeOver, text, aside: resume });
     switch (outcome.value) {
       case null:
-      case "auto":
         return { text: demo.hint };
       case "lightAt":
         return say(fill(msg.lightAt, { n: light.value }));
@@ -402,9 +439,11 @@ export function useRoomDemo() {
         return say(fill(msg.climate, { n: climateLabel.value }));
       case "volume":
         return say(fill(msg.volume, { n: volume.value }));
-      case "nothing": {
-        const name = demo.keys.find((k) => k.id === selected.value)?.label ?? "";
-        return say(fill(msg.nothingToAdjust, { name }));
+      case "nothing":
+        return say(selected.value === "lumiere" ? msg.lightIsOff : msg.nothingToAdjust);
+      case "sceneOff": {
+        const name = demo.keys.find((k) => k.id === offScene.value)?.label ?? "";
+        return say(fill(msg.sceneOff, { name }));
       }
       default:
         return say(msg[outcome.value]);
@@ -415,7 +454,8 @@ export function useRoomDemo() {
     cancelAnimationFrame(frame);
     clearTimeout(repeat);
     clearTimeout(flashTimer);
-    clearTimeout(autoTimer);
+    clearTimeout(valueTimer);
+    clearTimeout(dayTimer);
   });
 
   return {
@@ -428,7 +468,12 @@ export function useRoomDemo() {
     setpoint,
     film,
     selected,
+    activeScene,
     moment,
+    nextMoment,
+    momentIndex,
+    playing,
+    overridden,
     last,
     presses,
     adjusting,
@@ -443,5 +488,9 @@ export function useRoomDemo() {
     arrowDown,
     arrowUp,
     arrowKey,
+    stopShades,
+    play,
+    pause,
+    goTo,
   };
 }

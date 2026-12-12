@@ -5,8 +5,9 @@ import type { Arrow } from "@/composables/useRoomDemo";
 
 /**
  * Pavé dessiné d'après le Loxone Touch Pure Flex (page produit Loxone) :
- * - carré de verre aux angles presque vifs, quatre teintes ;
- * - pictogrammes rétroéclairés en grille 3 × 3, chacun avec son petit texte ;
+ * - carré de verre aux angles presque vifs, deux teintes ;
+ * - neuf pictogrammes rétroéclairés en grille 3 × 3, chacun avec son petit texte :
+ *   les trois fonctions en haut, un trait gravé, puis six scénarios prédéfinis ;
  * - trois LED d'état, sous les touches dont elles montrent l'état ;
  * - rangée du bas : flèche bas, écran à matrice LED, flèche haut.
  * Principe : une pression active la commande et la sélectionne, les flèches règlent la fonction sélectionnée.
@@ -23,7 +24,12 @@ const props = defineProps<{
   pressed: Record<KeyId, boolean>;
   last: KeyId | null;
   presses: number;
+  /** Teinte du verre */
+  finish: Finish;
 }>();
+
+/** Première rangée : les fonctions qu'on règle ; en dessous, les scénarios prédéfinis */
+const isFunction = (id: KeyId) => id === "lumiere" || id === "ombrage" || id === "climat";
 
 const emit = defineEmits<{
   press: [key: KeyId];
@@ -31,8 +37,6 @@ const emit = defineEmits<{
   arrowUp: [lifted: boolean];
   arrowKey: [arrow: Arrow];
 }>();
-
-const finish = ref<Finish>("anthracite");
 
 // Bref rétroéclairage de la touche touchée
 const glowing = ref<KeyId | null>(null);
@@ -59,139 +63,53 @@ const arrows = [
 </script>
 
 <template>
-  <div class="grid justify-items-center gap-4">
-    <div class="glass" :data-finish="finish" role="group" :aria-label="demo.padLabel">
-      <button
-        v-for="k in demo.keys"
-        :key="k.id"
-        type="button"
-        class="touch"
-        :class="{ glow: glowing === k.id, selected: selected === k.id }"
-        :aria-label="k.name"
-        :aria-pressed="pressed[k.id]"
-        @click="emit('press', k.id)"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="keyIcons[k.id]" /></svg>
-        <span class="label" aria-hidden="true">{{ k.label }}</span>
-        <i v-if="k.id in leds" class="led" :data-lit="leds[k.id]" aria-hidden="true" />
-      </button>
-
-      <!-- Rangée du bas : flèche bas · écran à matrice LED · flèche haut -->
-      <button
-        v-for="a in arrows"
-        :key="a.arrow"
-        type="button"
-        class="touch arrow"
-        :class="a.col"
-        :aria-label="demo.arrows[a.arrow]"
-        @pointerdown.prevent="emit('arrowDown', a.arrow)"
-        @pointerup="emit('arrowUp', true)"
-        @pointerleave="emit('arrowUp', false)"
-        @pointercancel="emit('arrowUp', false)"
-        @contextmenu.prevent
-        @click="onArrowClick($event, a.arrow)"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="a.path" /></svg>
-      </button>
-      <p class="matrix" aria-hidden="true">{{ display }}</p>
-    </div>
-
-    <!-- Teinte du verre -->
-    <div
-      class="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 text-sm text-muted"
-      role="radiogroup"
-      :aria-label="demo.finishLabel"
+  <div class="lx-glass glass" :data-finish="finish" role="group" :aria-label="demo.padLabel">
+    <button
+      v-for="k in demo.keys"
+      :key="k.id"
+      type="button"
+      class="touch"
+      :class="{ glow: glowing === k.id, selected: selected === k.id, fn: isFunction(k.id) }"
+      :aria-label="k.name"
+      :aria-pressed="pressed[k.id]"
+      @click="emit('press', k.id)"
     >
-      <button
-        v-for="f in demo.finishes"
-        :key="f.id"
-        type="button"
-        role="radio"
-        class="flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors hover:text-base-content"
-        :class="finish === f.id ? 'text-base-content' : ''"
-        :aria-checked="finish === f.id"
-        @click="finish = f.id"
-      >
-        <span
-          class="swatch size-4 rounded-full"
-          :data-finish="f.id"
-          :class="finish === f.id ? 'ring-2 ring-base-content ring-offset-2 ring-offset-base-200' : ''"
-          aria-hidden="true"
-        />
-        {{ f.label }}
-      </button>
-    </div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="keyIcons[k.id]" /></svg>
+      <span class="label" aria-hidden="true">{{ k.label }}</span>
+      <i v-if="k.id in leds" class="led" :data-lit="leds[k.id]" aria-hidden="true" />
+    </button>
+
+    <!-- Rangée du bas : flèche bas · écran à matrice LED · flèche haut -->
+    <button
+      v-for="a in arrows"
+      :key="a.arrow"
+      type="button"
+      class="touch arrow"
+      :class="a.col"
+      :aria-label="demo.arrows[a.arrow]"
+      @pointerdown.prevent="emit('arrowDown', a.arrow)"
+      @pointerup="emit('arrowUp', true)"
+      @pointerleave="emit('arrowUp', false)"
+      @pointercancel="emit('arrowUp', false)"
+      @contextmenu.prevent
+      @click="onArrowClick($event, a.arrow)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="a.path" /></svg>
+    </button>
+    <p class="matrix" aria-hidden="true">{{ display }}</p>
   </div>
 </template>
 
+<style src="./glass.css"></style>
+
 <style scoped>
-/* Verre trempé satiné 90 × 90 mm, angles presque vifs ; teinte par data-finish */
+/* Disposition du Touch Pure Flex : trois colonnes, trois rangées de touches et la rangée de l'écran */
 .glass {
-  --glass: linear-gradient(155deg, #2f3236 0%, #26292d 55%, #1e2023 100%);
-  --edge: #15171a;
-  --icon: rgb(255 255 255 / 0.92);
-  --icon-shadow: 0 0 6px rgb(255 255 255 / 0.25);
-  --label: rgb(255 255 255 / 0.62);
-  --dot-off: rgb(255 255 255 / 0.1);
-  --dot-on: #fff;
-  --sheen: 0.1;
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));
   align-items: center;
-  aspect-ratio: 1;
-  width: min(100%, 20rem);
   padding: 7% 6% 5%;
-  user-select: none;
-  -webkit-touch-callout: none;
-  background: var(--glass);
-  border-radius: 0.3rem;
-  box-shadow:
-    0 0 0 1px var(--edge),
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 2px 3px rgb(12 21 36 / 0.18),
-    0 14px 28px rgb(12 21 36 / 0.16),
-    0 34px 60px rgb(12 21 36 / 0.12);
-}
-.glass[data-finish="or"] {
-  --glass: linear-gradient(155deg, #dcc49a 0%, #cfb284 55%, #c2a273 100%);
-  --edge: #b2925f;
-  --icon: #fffdf8;
-  --icon-shadow: 0 0 0.8px rgb(92 64 20 / 0.9);
-  --label: rgb(255 253 248 / 0.9);
-  --dot-off: rgb(255 255 255 / 0.2);
-  --sheen: 0.35;
-}
-.glass[data-finish="blanc-velours"] {
-  --glass: linear-gradient(155deg, #e6e9e6 0%, #dcdfdc 55%, #d2d6d3 100%);
-  --edge: #c3c8c5;
-  --icon: #fff;
-  --icon-shadow: 0 0 0.8px rgb(40 48 56 / 0.85);
-  --label: #fff;
-  --dot-off: rgb(255 255 255 / 0.45);
-  --sheen: 0.45;
-}
-.glass[data-finish="blanc-signal"] {
-  --glass: linear-gradient(155deg, #fbfbfb 0%, #f3f4f4 55%, #e9ebec 100%);
-  --edge: #d6dadd;
-  --icon: #fff;
-  --icon-shadow: 0 0 0.8px rgb(40 48 56 / 0.95);
-  --label: #fff;
-  --dot-off: rgb(12 21 36 / 0.06);
-  --sheen: 0.6;
-}
-/* Reflet du verre */
-.glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(125deg, transparent 0 40%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
-  opacity: var(--sheen);
 }
 
 /* Touche : pictogramme rétroéclairé, petit texte dessous, éventuelle LED d'état */
@@ -239,11 +157,18 @@ const arrows = [
   background: var(--dot-on);
   box-shadow: 0 0 5px rgb(255 255 255 / 0.9);
 }
-.glass:is([data-finish="blanc-signal"], [data-finish="blanc-velours"]) .led[data-lit="true"] {
-  box-shadow:
-    0 0 4px rgb(255 255 255 / 0.9),
-    0 0 0 0.5px rgb(12 21 36 / 0.3);
+/* Trait gravé sous la rangée des fonctions : sépare fonctions et scénarios */
+.touch.fn::before {
+  content: "";
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  left: 4%;
+  height: 1px;
+  background: var(--icon);
+  opacity: 0.22;
 }
+
 /* Fonction sélectionnée : rétroéclairage plus intense, les autres restent atténuées */
 .touch:not(.arrow, .selected) svg {
   opacity: 0.72;
@@ -299,24 +224,5 @@ const arrows = [
   mask-image: radial-gradient(circle, #000 0 1.1px, transparent 1.4px);
   mask-size: 3px 3px;
   filter: drop-shadow(var(--icon-shadow));
-}
-.glass:is([data-finish="blanc-signal"], [data-finish="blanc-velours"], [data-finish="or"]) .matrix {
-  filter: drop-shadow(0 0 0.6px rgb(40 48 56 / 0.9)) drop-shadow(0 0 0.6px rgb(40 48 56 / 0.6));
-}
-
-/* Pastilles du choix de teinte */
-.swatch[data-finish="anthracite"] {
-  background: #2a2d31;
-}
-.swatch[data-finish="or"] {
-  background: #cfb284;
-}
-.swatch[data-finish="blanc-velours"] {
-  background: #dcdfdc;
-  box-shadow: inset 0 0 0 1px rgb(12 21 36 / 0.15);
-}
-.swatch[data-finish="blanc-signal"] {
-  background: #f7f8f8;
-  box-shadow: inset 0 0 0 1px rgb(12 21 36 / 0.15);
 }
 </style>

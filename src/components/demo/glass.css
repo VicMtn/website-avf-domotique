@@ -1,0 +1,48 @@
+/*
+ * Verre Loxone (Touch Pure Flex, Touch Pure) : verre trempé satiné, angles presque vifs, deux teintes.
+ * Une seule source pour les deux commandes de la démo ; la teinte se choisit par data-finish.
+ */
+.lx-glass {
+  --glass: linear-gradient(155deg, #2f3236 0%, #26292d 55%, #1e2023 100%);
+  --edge: #15171a;
+  --icon: rgb(255 255 255 / 0.92);
+  --icon-shadow: 0 0 6px rgb(255 255 255 / 0.25);
+  --label: rgb(255 255 255 / 0.62);
+  --dot-off: rgb(255 255 255 / 0.1);
+  --dot-on: #fff;
+  --sheen: 0.1;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: min(100%, 20rem);
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--glass);
+  border-radius: 0.3rem;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 3px rgb(12 21 36 / 0.18),
+    0 14px 28px rgb(12 21 36 / 0.16),
+    0 34px 60px rgb(12 21 36 / 0.12);
+}
+.lx-glass[data-finish="blanc-signal"] {
+  --glass: linear-gradient(155deg, #fbfbfb 0%, #f3f4f4 55%, #e9ebec 100%);
+  --edge: #d6dadd;
+  --icon: #fff;
+  --icon-shadow: 0 0 0.8px rgb(40 48 56 / 0.95);
+  --label: #fff;
+  --dot-off: rgb(12 21 36 / 0.06);
+  --sheen: 0.6;
+}
+/* Reflet du verre */
+.lx-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(125deg, transparent 0 40%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
+  opacity: var(--sheen);
+}

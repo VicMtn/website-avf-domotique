@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { mount } from "@vue/test-utils";
 import { controls, demo } from "@/content/demo";
-import { useRoomDemo } from "./useRoomDemo";
+import { MOMENT_MS, RESUME_MS, useRoomDemo } from "./useRoomDemo";
 
 function setup() {
   let api!: ReturnType<typeof useRoomDemo>;
@@ -29,22 +29,26 @@ describe("useRoomDemo", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("allume et éteint la lumière d'une pression, puis la tamise avec les chevrons", () => {
+  it("allume et éteint la lumière d'une pression, puis la règle avec les chevrons", () => {
     const api = setup();
-    expect(api.light.value).toBe(100);
+    // Premier moment de la journée : lumière tamisée à 40 %
+    expect(api.light.value).toBe(40);
     api.press("lumiere");
     expect(api.light.value).toBe(0);
     expect(api.display.value).toBe(demo.matrix.off);
     api.press("lumiere");
-    expect(api.light.value).toBe(100);
-    tap(api, "down");
-    tap(api, "down");
-    expect(api.light.value).toBe(100 - 2 * controls.lightStep);
-    expect(api.display.value).toBe("60%");
+    expect(api.light.value).toBe(40);
+    tap(api, "up");
+    tap(api, "up");
+    expect(api.light.value).toBe(40 + 2 * controls.lightStep);
+    expect(api.display.value).toBe("80%");
     // Éteinte puis rallumée : retrouve l'intensité choisie
     api.press("lumiere");
     api.press("lumiere");
-    expect(api.light.value).toBe(60);
+    expect(api.light.value).toBe(80);
+    // Quelques secondes plus tard, l'écran revient à l'heure
+    vi.advanceTimersByTime(5000);
+    expect(api.display.value).toBe(demo.moments[0]!.time);
   });
 
   it("ne tamise pas une lumière éteinte et le dit", () => {
@@ -80,50 +84,91 @@ describe("useRoomDemo", () => {
     expect(api.setpoint.value).toBe(controls.setpointMax);
   });
 
-  it("lance la musique d'une pression et règle son volume avec les chevrons", () => {
+  it("lance un scénario son d'une pression, règle son volume avec les flèches, l'arrête d'une seconde pression", () => {
     const api = setup();
     api.press("musique");
+    expect(api.pressed.value.musique).toBe(true);
+    expect(api.light.value).toBe(60);
     expect(api.sound.value).toBe("music");
+    expect(api.display.value).toBe(demo.matrix.musique);
     tap(api, "up");
     expect(api.volume.value).toBe(controls.volume + 1);
     expect(api.display.value).toContain(demo.matrix.volume);
     api.press("musique");
     expect(api.sound.value).toBe("off");
+    expect(api.pressed.value.musique).toBe(false);
+    // Plus rien ne joue : les flèches n'ont rien à régler
+    tap(api, "up");
+    expect(api.message.value.text).toBe(demo.messages.nothingToAdjust);
   });
 
-  it("applique un scénario sans changer la fonction sélectionnée", () => {
+  it("applique un scénario prédéfini qui règle toute la pièce", () => {
     const api = setup();
     api.press("ombrage");
     api.press("cinema");
     expect(api.tv.value).toBe(true);
     expect(api.film.value).toBe(true);
     expect(api.light.value).toBe(20);
+    expect(api.shadePct.value).toBe(100);
     expect(api.pressed.value.cinema).toBe(true);
-    expect(api.selected.value).toBe("ombrage");
     expect(api.display.value).toBe(demo.matrix.cinema);
-    // Une commande manuelle met fin au scénario
+    // Un autre scénario prend le relais
     api.press("tele");
     expect(api.pressed.value.cinema).toBe(false);
-    expect(api.sound.value).toBe("off");
+    expect(api.pressed.value.tele).toBe(true);
+    expect(api.sound.value).toBe("tv");
+    // Une fonction manuelle met fin au scénario
+    api.press("lumiere");
+    expect(api.pressed.value.tele).toBe(false);
   });
 
-  it("déroule la journée du mode Auto, puis s'arrête", () => {
+  it("accepte les commandes qui visent directement une fonction (Touch Pure)", () => {
     const api = setup();
-    api.press("auto");
-    expect(api.moment.value?.label).toBe(demo.moments[0]!.label);
-    vi.advanceTimersByTime(4200 * 2);
-    expect(api.moment.value?.label).toBe(demo.moments[2]!.label);
+    // Flèche bas des ombrages, sans sélection préalable
+    api.arrowKey("down", "ombrage");
+    expect(api.shadePct.value).toBe(100);
+    expect(api.selected.value).toBe("ombrage");
+    // « − » du volume (le matin, la musique joue), puis arrêt des ombrages
+    api.arrowKey("down", "volume");
+    expect(api.volume.value).toBe(controls.volume - 1);
+    api.stopShades();
+    expect(api.message.value.text).toBe(demo.messages.shadesClosed);
+  });
+
+  it("suit seule la journée, en boucle, sans rien toucher", () => {
+    const api = setup();
+    expect(api.moment.value.label).toBe(demo.moments[0]!.label);
+    expect(api.display.value).toBe(demo.moments[0]!.time);
+    api.play();
+    vi.advanceTimersByTime(MOMENT_MS * 2);
+    expect(api.moment.value.label).toBe(demo.moments[2]!.label);
     expect(api.shadePct.value).toBe(70);
-    vi.advanceTimersByTime(4200 * 3);
-    expect(api.moment.value).toBeNull();
-    expect(api.message.value.text).toBe(demo.messages.autoEnd);
+    vi.advanceTimersByTime(MOMENT_MS * 3);
+    expect(api.momentIndex.value).toBe(0);
+    api.pause();
+    vi.advanceTimersByTime(MOMENT_MS * 2);
+    expect(api.momentIndex.value).toBe(0);
   });
 
-  it("signale la reprise en main quand une commande interrompt le mode Auto", () => {
+  it("après une reprise en main, reprend son programme au moment suivant", () => {
     const api = setup();
-    api.press("auto");
+    api.play();
     api.press("musique");
-    expect(api.moment.value).toBeNull();
-    expect(api.message.value.text.startsWith(demo.messages.takeOver)).toBe(true);
+    expect(api.overridden.value).toBe(true);
+    expect(api.message.value.head).toBe(demo.messages.takeOver);
+    expect(api.message.value.aside).toContain(demo.moments[1]!.time);
+    // Pas de changement de moment pendant la reprise en main
+    vi.advanceTimersByTime(RESUME_MS - 100);
+    expect(api.momentIndex.value).toBe(0);
+    vi.advanceTimersByTime(200);
+    expect(api.momentIndex.value).toBe(1);
+    expect(api.overridden.value).toBe(false);
+  });
+
+  it("laisse choisir un moment dans la frise", () => {
+    const api = setup();
+    api.goTo(4);
+    expect(api.moment.value.label).toBe(demo.moments[4]!.label);
+    expect(api.shadePct.value).toBe(100);
   });
 });
