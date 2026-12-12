@@ -5,7 +5,7 @@ import bayWindow from "@/assets/img/bay-window.jpg?w=480;800;1200&picture";
 import solarRoof from "@/assets/img/solar-roof.jpg?w=480;800;1200&picture";
 import homeDusk from "@/assets/img/home-dusk.jpg?w=480;800;1200&picture";
 
-/** « Ce que la maison fait pour vous » : les domaines pilotés. Photos provisoires, voir CREDITS.md. */
+/** « Ce qui se fait tout seul » : les domaines pilotés. Photos provisoires, voir CREDITS.md. */
 export interface Domain {
   title: string;
   text: string;
@@ -15,8 +15,8 @@ export interface Domain {
 
 export const domainsHead = {
   eyebrow: "Fonctions",
-  title: "Ce que la maison fait pour vous.",
-  lead: "Cinq domaines. Vous choisissez ceux qui vous sont utiles, et vous ajoutez les autres plus tard.",
+  title: "Ce qui se fait tout seul.",
+  lead: "Cinq domaines, à la maison comme au travail. Vous choisissez ceux qui vous sont utiles et ajoutez les autres plus tard.",
 };
 
 export const domains: Domain[] = [

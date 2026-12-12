@@ -1,12 +1,12 @@
 /**
- * Section « L'application » : la maison tourne seule, l'application permet de voir et d'intervenir partout.
+ * Section « L'application » : le bâtiment tourne seul, l'application permet de voir et d'intervenir partout.
  * Faits repris de la page de l'application Loxone (loxone.com, « LOXONE App »).
  */
 
 export const appHead = {
   eyebrow: "L'application",
-  title: "Toute la maison dans votre poche.",
-  lead: "La maison fonctionne toute seule. L'application vous laisse voir ce qui s'y passe et intervenir à tout moment, chez vous comme à distance.",
+  title: "Votre bâtiment, dans votre poche.",
+  lead: "Tout fonctionne seul. L'application vous laisse voir ce qui se passe et intervenir à tout moment, sur place comme à distance.",
 };
 
 export const appFeatures = [
@@ -25,13 +25,13 @@ export const appFacts = [
 ];
 
 export const appTry = {
-  text: "Envie de l'essayer ? Loxone propose une maison de démonstration à piloter depuis l'application.",
+  text: "Envie de l'essayer ? Loxone propose une installation de démonstration à piloter depuis l'application.",
   link: { label: "Essayer l'application Loxone", href: "https://www.loxone.com/int/products/software/apps/" },
 };
 
 /** Écran de l'application (illustration interactive) */
 export const appScreen = {
-  label: "Illustration interactive de l'application Loxone, avec une maison de démonstration",
+  label: "Illustration interactive de l'application Loxone, avec une installation de démonstration",
   home: "Maison",
   weather: "5°",
   news: "Actualités",

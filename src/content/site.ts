@@ -10,9 +10,9 @@ export const site = {
   url: "https://avf-domotique.ch",
   tagline: "Partenaire Loxone en Suisse romande · Vaud, Valais, Genève",
   description:
-    "Partenaire Loxone en Suisse romande, AVF conçoit et installe votre domotique : éclairage, ombrages, chauffage et énergie réglés automatiquement. Plus de confort, moins d'énergie gaspillée. Visite gratuite.",
+    "Partenaire Loxone en Suisse romande, AVF conçoit et installe la domotique des maisons, commerces, hôtels et bureaux : éclairage, ombrages, climat, énergie et sécurité réglés automatiquement. Visite gratuite.",
   /** Phrase d'accroche des aperçus de partage (Open Graph) */
-  shareTitle: "AVF Domotique · Une maison qui règle seule la lumière, le chauffage et les ombrages",
+  shareTitle: "AVF Domotique · Lumière, climat, ombrages : tout se règle seul",
 
   email: "info@avf-domotique.ch",
   /** Pas encore de ligne : null masque le téléphone partout. Format attendu : "+41 21 000 00 00" */
@@ -61,13 +61,13 @@ export const cta = { label: "Réserver ma visite gratuite", short: "Réserver ma
 
 /** Pied de page : signature et plan du site complet (la barre de navigation n'en montre que 5) */
 export const footer = {
-  signature: ["Votre maison.", "Notre expertise."],
+  signature: ["Votre bâtiment.", "Notre expertise."],
   descriptor: "Partenaire Loxone en Suisse romande",
   sitemapTitle: "Le site",
   sitemap: [
     { label: "La démonstration", to: "/#demo" },
     { label: "L'application", to: "/#application" },
-    { label: "Ce que la maison fait", to: "/#solutions" },
+    { label: "Ce qui se fait tout seul", to: "/#solutions" },
     { label: "Projets types", to: "/#projets" },
     { label: "Le système Loxone", to: "/#loxone" },
     { label: "Votre projet, étape par étape", to: "/#approche" },

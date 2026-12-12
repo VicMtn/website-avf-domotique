@@ -81,11 +81,11 @@ export const loxone = {
 };
 
 export const statement = {
-  label: "Le retour à la maison",
-  lines: ["Vous rentrez.", "Tout est déjà prêt."],
-  lead: "Pendant votre trajet, la maison s'est préparée. Vous n'avez touché à rien.",
+  label: "L'arrivée",
+  lines: ["Vous arrivez.", "Tout est déjà prêt."],
+  lead: "Avant votre arrivée, le bâtiment s'est préparé. Vous n'avez touché à rien.",
   timelineTitle: "Avant votre arrivée",
-  /** Ce que la maison fait seule avant le retour : heure, domaine, action */
+  /** Ce que le bâtiment fait seul avant l'arrivée : heure, domaine, action */
   timeline: [
     { time: "17:30", domain: "Climat", text: "Le chauffage remonte\u00a0: 21\u00a0°C au séjour à votre arrivée." },
     { time: "17:45", domain: "Énergie", text: "La voiture finit de charger avec le solaire de l'après-midi." },

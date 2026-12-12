@@ -32,7 +32,7 @@ import { cta } from "@/content/site";
         </RouterLink>
       </div>
 
-      <!-- Ce que la maison a fait seule : verre fumé, une ligne par action -->
+      <!-- Ce que le bâtiment a fait seul : verre fumé, une ligne par action -->
       <div
         v-reveal="150"
         class="rounded-box border border-rule-night bg-night/55 p-6 backdrop-blur-md sm:p-8 lg:col-span-5 lg:col-start-8"

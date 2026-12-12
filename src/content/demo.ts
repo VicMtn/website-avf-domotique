@@ -1,5 +1,5 @@
 /**
- * Démo « la maison s'occupe de tout, vous gardez la main ».
+ * Démo « tout se fait seul, vous gardez la main ».
  * La pièce suit seule sa journée ; deux commandes Loxone permettent de reprendre la main :
  * le Touch Pure (l'interrupteur standard Loxone) et le Touch Pure Flex (pavé sur mesure).
  * Principe : une pression active la fonction ou le scénario ; les flèches règlent la fonction choisie.
@@ -79,10 +79,10 @@ export const keyIcons: Record<KeyId, string> = {
 export const demo = {
   head: {
     eyebrow: "La démonstration",
-    title: "La maison s'occupe de tout. Vous gardez la main, à tout moment.",
-    lead: "Regardez la pièce suivre sa journée toute seule. Et si vous voulez autre chose, une pression au mur suffit.",
+    title: "Tout se fait seul. Vous gardez la main.",
+    lead: "Regardez la pièce suivre sa journée toute seule. Ici un séjour, mais le principe est le même dans une boutique, un bureau ou une chambre d'hôtel : une pression au mur suffit pour reprendre la main.",
   },
-  hint: "Sans rien toucher, la pièce suit sa journée. Pour reprendre la main, touchez une fonction ou un scénario. La maison reprend ensuite son programme d'elle-même.",
+  hint: "Sans rien toucher, la pièce suit sa journée. Pour reprendre la main, touchez une fonction ou un scénario. Le programme reprend ensuite de lui-même.",
   note: "Illustrations simplifiées des commandes Loxone. Ce ne sont que deux exemples\u00a0: disposition, pictogrammes, scénarios et textes se choisissent pièce par pièce, et l'application permet aussi tout piloter.",
   /** Les deux commandes Loxone de la démo : elles pilotent la même pièce et peuvent cohabiter */
   controls: {
@@ -178,7 +178,7 @@ export const demo = {
       hour: 7.83,
       label: "Le départ",
       with: "Vous partez. Une seule touche près de la porte : tout s'éteint.",
-      without: "Sans domotique : vous faites le tour de la maison, pièce par pièce.",
+      without: "Sans domotique : vous faites le tour des pièces, une à une.",
       room: { light: 0, shade: 0, sound: "off", tv: false },
     },
     {
@@ -194,14 +194,14 @@ export const demo = {
       hour: 18.25,
       label: "Le retour",
       with: "La lumière s'allume à votre arrivée et la musique reprend.",
-      without: "Sans domotique : vous rentrez dans une maison sombre.",
+      without: "Sans domotique : vous arrivez dans le noir.",
       room: { light: 100, shade: 0, sound: "music", tv: false },
     },
     {
       time: "22:45",
       hour: 22.75,
       label: "La nuit",
-      with: "Une seule touche au chevet : tout s'éteint, les ombrages se ferment, la maison passe en mode nuit.",
+      with: "Une seule touche au chevet : tout s'éteint, les ombrages se ferment, tout passe en mode nuit.",
       without: "Sans domotique : vous refaites le tour pour tout éteindre.",
       room: { light: 0, shade: 100, sound: "off", tv: false },
     },
@@ -226,7 +226,7 @@ export const demo = {
     nuit: "Scénario Nuit\u00a0: tout s'éteint et les ombrages se ferment.",
     depart: "Scénario Départ\u00a0: lumière, musique et télé s'éteignent d'une seule touche.",
     takeOver: "Vous reprenez la main.",
-    resume: "La maison reprend son programme à {time}\u00a0: {label}.",
+    resume: "Le programme reprend à {time}\u00a0: {label}.",
   },
   /** Frise de la journée automatique, sous la pièce */
   day: {

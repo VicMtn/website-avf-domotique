@@ -114,7 +114,7 @@ const fillText = (t: string, m: { time: string; label: string }) =>
               />
             </div>
 
-            <!-- Frise de la journée automatique : la maison avance seule, on peut mettre en pause ou choisir un moment -->
+            <!-- Frise de la journée automatique : la journée avance seule, on peut mettre en pause ou choisir un moment -->
             <div class="flex items-center gap-3">
               <button
                 type="button"
@@ -248,7 +248,7 @@ const fillText = (t: string, m: { time: string; label: string }) =>
             <FinishPicker v-model="finish" class="justify-center" />
             <p class="text-center text-sm text-ink-2">{{ caption }}</p>
 
-            <!-- Annonce : ce que la maison fait (lue par les lecteurs d'écran) -->
+            <!-- Annonce : ce que fait le bâtiment (lue par les lecteurs d'écran) -->
             <div class="grid min-h-40 content-start gap-1.5" :aria-live="adjusting ? 'off' : 'polite'">
               <p v-if="message.head" class="text-sm font-medium text-amber-deep tabular-nums">{{ message.head }}</p>
               <p class="text-lead">{{ message.text }}</p>
