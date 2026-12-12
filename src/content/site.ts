@@ -67,7 +67,7 @@ export const footer = {
   sitemap: [
     { label: "La démonstration", to: "/#demo" },
     { label: "L'application", to: "/#application" },
-    { label: "Ce qui se fait tout seul", to: "/#solutions" },
+    { label: "Ne penser à plus rien", to: "/#solutions" },
     { label: "Projets types", to: "/#projets" },
     { label: "Le système Loxone", to: "/#loxone" },
     { label: "Votre projet, étape par étape", to: "/#approche" },

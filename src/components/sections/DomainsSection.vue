@@ -8,7 +8,7 @@ import { domains, domainsHead } from "@/content/domains";
  * Grand écran : onglets en ligne, une grande image et son texte ; défilement automatique tant que
  * la section est visible et que le visiteur n'a rien choisi. Mobile : cartes à faire défiler au doigt.
  */
-const ROTATE_MS = 5600;
+const ROTATE_MS = 8000;
 const active = ref(0);
 const stage = useTemplateRef<HTMLElement>("stage");
 let auto = true;
