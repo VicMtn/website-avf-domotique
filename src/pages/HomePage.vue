@@ -8,7 +8,8 @@ import DomainsSection from "@/components/sections/DomainsSection.vue";
 import DemoSection from "@/components/sections/DemoSection.vue";
 import ExamplesSection from "@/components/sections/ExamplesSection.vue";
 import BuildSection from "@/components/sections/BuildSection.vue";
-import CommitmentsSection from "@/components/sections/CommitmentsSection.vue";
+import LoxoneSection from "@/components/sections/LoxoneSection.vue";
+import StatementBand from "@/components/sections/StatementBand.vue";
 import ProcessSection from "@/components/sections/ProcessSection.vue";
 import TeamSection from "@/components/sections/TeamSection.vue";
 import FaqSection from "@/components/sections/FaqSection.vue";
@@ -28,8 +29,9 @@ useHead({
   <DemoSection />
   <DomainsSection />
   <ExamplesSection />
+  <LoxoneSection />
+  <StatementBand />
   <BuildSection />
-  <CommitmentsSection />
   <ProcessSection />
   <TeamSection />
   <FaqSection />
