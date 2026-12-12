@@ -34,6 +34,8 @@ export const site = {
     managers: "[Prénom Nom, Prénom Nom, Prénom Nom]",
     host: "Infomaniak Network SA, Rue Eugène-Marziano 25, 1227 Les Acacias (GE), Suisse",
     formService: "Web3Forms (web3forms.com), édité par Web3Creative, Kerala, Inde ; serveurs aux États-Unis",
+    /** Prestataire de la boîte info@ : à compléter */
+    mailHost: "[Prestataire de messagerie]",
   },
 } as const;
 
@@ -56,3 +58,28 @@ export const nav: NavItem[] = [
 ];
 
 export const cta = { label: "Réserver ma visite gratuite", short: "Réserver ma visite", to: "/#contact" };
+
+/** Pied de page : signature et plan du site complet (la barre de navigation n'en montre que 5) */
+export const footer = {
+  signature: ["Votre maison.", "Notre expertise."],
+  descriptor: "Installateur Loxone indépendant",
+  sitemapTitle: "Le site",
+  sitemap: [
+    { label: "La démonstration", to: "/#demo" },
+    { label: "Ce que la maison fait", to: "/#solutions" },
+    { label: "Projets types", to: "/#projets" },
+    { label: "Le système Loxone", to: "/#loxone" },
+    { label: "Votre projet, étape par étape", to: "/#approche" },
+    { label: "Ce qui fait le prix", to: "/#budget" },
+    { label: "L'équipe", to: "/#equipe" },
+    { label: "Questions", to: "/#faq" },
+  ],
+  contactTitle: "Contact",
+  infoTitle: "Informations",
+  info: [
+    { label: "Mentions légales et crédits", to: "/mentions-legales" },
+    { label: "Confidentialité", to: "/confidentialite" },
+  ],
+  trademark: "Loxone est une marque de Loxone Electronics GmbH.",
+  provisional: "Photos et vidéos provisoires : crédits dans les mentions légales.",
+};

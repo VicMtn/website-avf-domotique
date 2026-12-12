@@ -1,47 +1,72 @@
 <script setup lang="ts">
 import AppLogo from "@/components/ui/AppLogo.vue";
-import { nav, site } from "@/content/site";
+import { cta, footer, site } from "@/content/site";
 
 const year = new Date().getFullYear();
 </script>
 
 <template>
-  <footer class="border-t border-base-300 bg-base-100">
-    <div class="wrap grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-4">
-      <div class="lg:col-span-2">
-        <AppLogo />
-        <p class="mt-4 max-w-xs text-ink-2">
-          Installation de domotique Loxone pour particuliers et professionnels. Basés à {{ site.address.city }}, entre
-          Lausanne et Genève.
+  <footer class="bg-night pt-(--section-s) pb-10 text-on-night">
+    <div class="wrap grid gap-12">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-(--gap)">
+        <p class="text-display-s font-light tracking-[-0.03em] lg:col-span-8">
+          <span v-for="line in footer.signature" :key="line" class="block">{{ line }}</span>
         </p>
+        <RouterLink
+          :to="cta.to"
+          class="btn justify-self-start border-glow bg-glow px-6 text-amber-ink btn-lg hover:bg-glow/90 lg:col-span-4 lg:justify-self-end"
+        >
+          {{ cta.label }}
+        </RouterLink>
       </div>
-      <div>
-        <p class="font-semibold">Navigation</p>
-        <ul class="mt-3 space-y-2 text-ink-2">
-          <li v-for="item in nav" :key="item.to">
-            <RouterLink :to="item.to" class="nav-link">{{ item.label }}</RouterLink>
-          </li>
-        </ul>
+
+      <div class="grid gap-10 border-t border-rule-night pt-10 text-sm sm:grid-cols-2 lg:grid-cols-12 lg:gap-(--gap)">
+        <div class="grid content-start gap-3 lg:col-span-4">
+          <AppLogo />
+          <p class="text-on-night-2">
+            {{ site.legalName }}<br />
+            {{ footer.descriptor }}
+          </p>
+        </div>
+
+        <div class="lg:col-span-3">
+          <h2 class="text-sm font-medium tracking-normal text-on-night">{{ footer.contactTitle }}</h2>
+          <ul class="mt-3 grid gap-2 text-on-night-2">
+            <li>{{ site.address.zip }} {{ site.address.city }} ({{ site.address.canton }})</li>
+            <li>
+              <a :href="`mailto:${site.email}`" class="nav-link hover:text-on-night">{{ site.email }}</a>
+            </li>
+            <li v-if="site.phone">
+              <a :href="`tel:${site.phone.replace(/\s/g, '')}`" class="nav-link hover:text-on-night">{{
+                site.phone
+              }}</a>
+            </li>
+            <li>{{ site.area }}</li>
+          </ul>
+        </div>
+
+        <nav class="lg:col-span-3" :aria-label="footer.sitemapTitle">
+          <h2 class="text-sm font-medium tracking-normal text-on-night">{{ footer.sitemapTitle }}</h2>
+          <ul class="mt-3 grid gap-2 text-on-night-2">
+            <li v-for="item in footer.sitemap" :key="item.to">
+              <RouterLink :to="item.to" class="nav-link hover:text-on-night">{{ item.label }}</RouterLink>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="lg:col-span-2">
+          <h2 class="text-sm font-medium tracking-normal text-on-night">{{ footer.infoTitle }}</h2>
+          <ul class="mt-3 grid gap-2 text-on-night-2">
+            <li v-for="item in footer.info" :key="item.to">
+              <RouterLink :to="item.to" class="nav-link hover:text-on-night">{{ item.label }}</RouterLink>
+            </li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <p class="font-semibold">Contact</p>
-        <ul class="mt-3 space-y-2 text-ink-2">
-          <li>
-            <a :href="`mailto:${site.email}`" class="nav-link">{{ site.email }}</a>
-          </li>
-          <li>{{ site.address.zip }} {{ site.address.city }} ({{ site.address.canton }})</li>
-          <li>Intervention : {{ site.area }}</li>
-        </ul>
-      </div>
-    </div>
-    <div class="border-t border-base-300">
-      <div class="wrap flex flex-col gap-3 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>© {{ year }} {{ site.legalName }} · Loxone est une marque de Loxone Electronics GmbH.</p>
-        <ul class="flex gap-5">
-          <li><RouterLink to="/mentions-legales" class="nav-link">Mentions légales</RouterLink></li>
-          <li><RouterLink to="/confidentialite" class="nav-link">Confidentialité</RouterLink></li>
-        </ul>
-      </div>
+
+      <p class="border-t border-rule-night pt-6 text-xs text-on-night-2">
+        © {{ year }} {{ site.legalName }}. {{ footer.trademark }} {{ footer.provisional }}
+      </p>
     </div>
   </footer>
 </template>

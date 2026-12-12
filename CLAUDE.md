@@ -55,4 +55,6 @@ Base : packs matériel Loxone CH de 4'700 à 15'800 CHF TTC et règle de ~200-25
 
 - **Téléphone** : pas de ligne pour l'instant. Ne rien afficher (pas de placeholder visible) ; prévoir le champ dans `src/content/site.ts` pour l'ajouter ensuite.
 - Photos et vidéos **provisoires** : à remplacer par nos réalisations.
-- Valeurs entre crochets dans `src/content/site.ts` (rue, UID, gérants).
+- Valeurs entre crochets dans `src/content/site.ts` (rue, UID, gérants, prestataire de messagerie).
+- Crédits (`src/content/credits.ts`) : nom des photographes Pexels et origine exacte des deux vidéos d'ambiance, à confirmer.
+- Pages légales : à faire relire avant la mise en ligne.
