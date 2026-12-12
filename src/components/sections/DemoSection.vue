@@ -3,26 +3,40 @@ import { computed } from "vue";
 import GlassPad from "@/components/demo/GlassPad.vue";
 import RoomScene from "@/components/demo/RoomScene.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import { demo, type KeyId } from "@/content/demo";
+import { demo } from "@/content/demo";
 import { useRoomDemo } from "@/composables/useRoomDemo";
 
 const room = useRoomDemo();
-const { light, shade, shadeLabel, sound, tv, film, scenario, moment, last, presses, adjusting, showPosition, message } =
-  room;
+const {
+  light,
+  shade,
+  sound,
+  tv,
+  film,
+  selected,
+  moment,
+  last,
+  presses,
+  adjusting,
+  display,
+  pressed,
+  message,
+  lightLabel,
+  shadeLabel,
+  soundLabel,
+  climateLabel,
+} = room;
 
-/** Fond de la pièce : pénombre lumière éteinte, blanc en lumière vive, chaud en lumière tamisée */
-const roomTone = ["bg-base-300", "bg-base-100", "bg-[color-mix(in_oklab,var(--color-glow)_16%,var(--color-base-100))]"];
-const clock = computed(() => (moment.value ? moment.value.time : null));
-
-/** Fonctions actives, annoncées aux lecteurs d'écran par chaque touche */
-const pressed = computed<Record<KeyId, boolean>>(() => ({
-  lumiere: light.value > 0,
-  musique: sound.value === "music",
-  tele: tv.value,
-  auto: moment.value !== null,
-  cinema: scenario.value === "cinema",
-  nuit: scenario.value === "nuit",
-}));
+/** Fond de la pièce : pénombre éteinte, chaud quand la lumière est tamisée, blanc en lumière vive */
+const roomTone = computed(() =>
+  light.value === 0
+    ? "bg-base-300"
+    : light.value < 70
+      ? "bg-[color-mix(in_oklab,var(--color-glow)_16%,var(--color-base-100))]"
+      : "bg-base-100",
+);
+/** LED d'état : sous Lumière, Musique et Télé */
+const leds = computed(() => ({ lumiere: light.value > 0, musique: sound.value !== "off", tele: tv.value }));
 </script>
 
 <template>
@@ -35,7 +49,7 @@ const pressed = computed<Record<KeyId, boolean>>(() => ({
         <div class="grid gap-5 max-lg:contents lg:col-span-8">
           <div
             class="order-2 aspect-16/10 overflow-hidden rounded-box text-ink-2 transition-colors duration-300 ease-(--ease-standard)"
-            :class="roomTone[light]"
+            :class="roomTone"
           >
             <RoomScene
               :light="light"
@@ -48,10 +62,10 @@ const pressed = computed<Record<KeyId, boolean>>(() => ({
             />
           </div>
 
-          <dl class="order-4 grid grid-cols-2 gap-x-(--gap) gap-y-4 border-t border-rule pt-4 sm:grid-cols-4">
+          <dl class="order-4 grid grid-cols-2 gap-x-(--gap) gap-y-4 border-t border-rule pt-4 sm:grid-cols-5">
             <div>
               <dt class="text-sm text-muted">{{ demo.readout.light }}</dt>
-              <dd class="text-xl">{{ demo.lightStates[light] }}</dd>
+              <dd class="text-xl">{{ lightLabel }}</dd>
             </div>
             <div>
               <dt class="text-sm text-muted">{{ demo.readout.shades }}</dt>
@@ -59,11 +73,15 @@ const pressed = computed<Record<KeyId, boolean>>(() => ({
             </div>
             <div>
               <dt class="text-sm text-muted">{{ demo.readout.sound }}</dt>
-              <dd class="text-xl">{{ demo.soundStates[sound] }}</dd>
+              <dd class="text-xl">{{ soundLabel }}</dd>
             </div>
             <div>
               <dt class="text-sm text-muted">{{ demo.readout.tv }}</dt>
               <dd class="text-xl">{{ demo.tvStates[+tv] }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted">{{ demo.readout.climate }}</dt>
+              <dd class="text-xl tabular-nums">{{ climateLabel }}</dd>
             </div>
           </dl>
 
@@ -80,19 +98,16 @@ const pressed = computed<Record<KeyId, boolean>>(() => ({
           <div class="order-3 grid gap-5">
             <GlassPad
               class="max-lg:justify-self-center lg:justify-self-start"
-              :light="light"
-              :shade="shade"
-              :sound="sound"
-              :tv="tv"
-              :clock="clock"
+              :display="display"
+              :selected="selected"
+              :leds="leds"
+              :pressed="pressed"
               :last="last"
               :presses="presses"
-              :show-position="showPosition"
-              :pressed="pressed"
               @press="room.press"
-              @hold="room.holdShade"
-              @release="room.releaseShade"
-              @travel="room.travelShade"
+              @arrow-down="room.arrowDown"
+              @arrow-up="room.arrowUp"
+              @arrow-key="room.arrowKey"
             />
             <!-- Annonce : ce que la maison vient de faire (lue par les lecteurs d'écran) -->
             <div class="grid min-h-44 content-start gap-1.5" :aria-live="adjusting ? 'off' : 'polite'">

@@ -1,139 +1,99 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { demo, keyIcons, type Finish, type KeyId, type LightLevel, type Sound } from "@/content/demo";
+import { ref, watch } from "vue";
+import { demo, keyIcons, type Finish, type KeyId, type Target } from "@/content/demo";
+import type { Arrow } from "@/composables/useRoomDemo";
 
 /**
  * Pavé dessiné d'après le Loxone Touch Pure Flex (page produit Loxone) :
  * - carré de verre aux angles presque vifs, quatre teintes ;
- * - pictogrammes rétroéclairés en grille de trois colonnes, chacun avec son petit texte ;
- * - trois LED d'état, placées sous les touches dont elles montrent l'état ;
- * - rangée du bas : flèche bas, écran à matrice LED, flèche haut (« commutation simple »).
+ * - pictogrammes rétroéclairés en grille 3 × 3, chacun avec son petit texte ;
+ * - trois LED d'état, sous les touches dont elles montrent l'état ;
+ * - rangée du bas : flèche bas, écran à matrice LED, flèche haut.
+ * Principe : une pression active la commande et la sélectionne, les flèches règlent la fonction sélectionnée.
  * Composant d'affichage : l'état vit dans useRoomDemo.
  */
 const props = defineProps<{
-  light: LightLevel;
-  sound: Sound;
-  tv: boolean;
-  shade: number;
-  /** Heure affichée pendant le mode Auto */
-  clock: string | null;
+  /** Texte de l'écran à matrice LED */
+  display: string;
+  /** Fonction que règlent les flèches (rétroéclairage renforcé) */
+  selected: Target;
+  /** LED d'état allumées */
+  leds: Partial<Record<KeyId, boolean>>;
+  /** Fonction active ou sélectionnée, pour les lecteurs d'écran (aria-pressed) */
+  pressed: Record<KeyId, boolean>;
   last: KeyId | null;
   presses: number;
-  showPosition: boolean;
-  /** Fonction active, pour les lecteurs d'écran (aria-pressed) */
-  pressed: Record<KeyId, boolean>;
 }>();
 
 const emit = defineEmits<{
   press: [key: KeyId];
-  hold: [dir: 1 | -1];
-  release: [lifted: boolean];
-  travel: [dir: 1 | -1];
+  arrowDown: [arrow: Arrow];
+  arrowUp: [lifted: boolean];
+  arrowKey: [arrow: Arrow];
 }>();
 
 const finish = ref<Finish>("anthracite");
 
-/** Deux rangées de trois touches ; une LED d'état sous Lumière, Musique et Télé */
-const rows: KeyId[][] = [
-  ["lumiere", "musique", "tele"],
-  ["auto", "cinema", "nuit"],
-];
-const keyById = Object.fromEntries(demo.keys.map((k) => [k.id, k])) as Record<KeyId, (typeof demo.keys)[number]>;
-const ledOn = computed<Partial<Record<KeyId, boolean>>>(() => ({
-  lumiere: props.light > 0,
-  musique: props.sound !== "off",
-  tele: props.tv,
-}));
-
-/** Ce que l'écran affiche brièvement après un appui : l'état de la fonction touchée */
-function stateOf(key: KeyId): string {
-  const m = demo.matrix;
-  switch (key) {
-    case "lumiere":
-      return ["OFF", "100%", "40%"][props.light]!;
-    case "musique":
-      return props.sound === "music" ? m.on : m.off;
-    case "tele":
-      return props.tv ? m.on : m.off;
-    case "cinema":
-      return m.film;
-    case "nuit":
-      return m.night;
-    case "auto":
-      return props.clock ? m.auto : m.off;
-  }
-}
-
-const flash = ref<string | null>(null);
+// Bref rétroéclairage de la touche touchée
 const glowing = ref<KeyId | null>(null);
-let flashTimer: ReturnType<typeof setTimeout> | undefined;
+let glowTimer: ReturnType<typeof setTimeout> | undefined;
 watch(
   () => props.presses,
   () => {
     const key = props.last;
-    if (!key) return;
-    flash.value = stateOf(key);
     glowing.value = null;
     requestAnimationFrame(() => (glowing.value = key));
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => {
-      flash.value = null;
-      glowing.value = null;
-    }, 1400);
+    clearTimeout(glowTimer);
+    glowTimer = setTimeout(() => (glowing.value = null), 1400);
   },
 );
-onBeforeUnmount(() => clearTimeout(flashTimer));
 
-const screen = computed(() => {
-  if (props.showPosition) return `${Math.round(props.shade)}%`;
-  return flash.value ?? props.clock ?? demo.display;
-});
-
-/** Clic sans pointeur (clavier : Entrée, Espace) : course complète */
-function onArrowClick(e: MouseEvent, dir: 1 | -1) {
-  if (e.detail === 0) emit("travel", dir);
+/** Clic sans pointeur (clavier : Entrée, Espace) */
+function onArrowClick(e: MouseEvent, arrow: Arrow) {
+  if (e.detail === 0) emit("arrowKey", arrow);
 }
-const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-6");
+const arrows = [
+  { arrow: "down", path: "M6 9.5l6 6 6-6", col: "col-start-1" },
+  { arrow: "up", path: "M6 14.5l6-6 6 6", col: "col-start-3" },
+] as const;
 </script>
 
 <template>
   <div class="grid justify-items-center gap-4">
     <div class="glass" :data-finish="finish" role="group" :aria-label="demo.padLabel">
-      <template v-for="row in rows" :key="row.join()">
-        <button
-          v-for="id in row"
-          :key="id"
-          type="button"
-          class="touch"
-          :class="{ glow: glowing === id }"
-          :aria-label="keyById[id].name"
-          :aria-pressed="pressed[id]"
-          @click="emit('press', id)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="keyIcons[id]" /></svg>
-          <span class="label" aria-hidden="true">{{ keyById[id].label }}</span>
-          <i v-if="id in ledOn" class="led" :data-lit="ledOn[id]" aria-hidden="true" />
-        </button>
-      </template>
+      <button
+        v-for="k in demo.keys"
+        :key="k.id"
+        type="button"
+        class="touch"
+        :class="{ glow: glowing === k.id, selected: selected === k.id }"
+        :aria-label="k.name"
+        :aria-pressed="pressed[k.id]"
+        @click="emit('press', k.id)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="keyIcons[k.id]" /></svg>
+        <span class="label" aria-hidden="true">{{ k.label }}</span>
+        <i v-if="k.id in leds" class="led" :data-lit="leds[k.id]" aria-hidden="true" />
+      </button>
 
       <!-- Rangée du bas : flèche bas · écran à matrice LED · flèche haut -->
       <button
-        v-for="dir in [1, -1] as const"
-        :key="dir"
+        v-for="a in arrows"
+        :key="a.arrow"
         type="button"
         class="touch arrow"
-        :class="dir > 0 ? 'col-start-1' : 'col-start-3'"
-        :aria-label="dir < 0 ? demo.shades.up : demo.shades.down"
-        @pointerdown.prevent="emit('hold', dir)"
-        @pointerup="emit('release', true)"
-        @pointerleave="emit('release', false)"
-        @pointercancel="emit('release', false)"
+        :class="a.col"
+        :aria-label="demo.arrows[a.arrow]"
+        @pointerdown.prevent="emit('arrowDown', a.arrow)"
+        @pointerup="emit('arrowUp', true)"
+        @pointerleave="emit('arrowUp', false)"
+        @pointercancel="emit('arrowUp', false)"
         @contextmenu.prevent
-        @click="onArrowClick($event, dir)"
+        @click="onArrowClick($event, a.arrow)"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="arrowPath(dir)" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="a.path" /></svg>
       </button>
-      <p class="matrix" aria-hidden="true">{{ screen }}</p>
+      <p class="matrix" aria-hidden="true">{{ display }}</p>
     </div>
 
     <!-- Teinte du verre -->
@@ -179,11 +139,11 @@ const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   align-items: center;
   aspect-ratio: 1;
-  width: min(100%, 19rem);
-  padding: 9% 8% 8%;
+  width: min(100%, 20rem);
+  padding: 7% 6% 5%;
   user-select: none;
   -webkit-touch-callout: none;
   background: var(--glass);
@@ -247,8 +207,8 @@ const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-
   cursor: pointer;
 }
 .touch svg {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.55rem;
+  height: 1.55rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.15;
@@ -283,6 +243,13 @@ const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-
   box-shadow:
     0 0 4px rgb(255 255 255 / 0.9),
     0 0 0 0.5px rgb(12 21 36 / 0.3);
+}
+/* Fonction sélectionnée : rétroéclairage plus intense, les autres restent atténuées */
+.touch:not(.arrow, .selected) svg {
+  opacity: 0.72;
+}
+.touch.selected svg {
+  filter: drop-shadow(var(--icon-shadow)) drop-shadow(0 0 4px rgb(255 255 255 / 0.85));
 }
 .touch:focus-visible {
   outline: 2px solid var(--icon);
@@ -319,7 +286,7 @@ const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-
 
 /* Écran à matrice LED : grands caractères à points, entre les deux flèches */
 .matrix {
-  grid-row: 3;
+  grid-row: 4;
   grid-column: 2;
   justify-self: center;
   color: var(--dot-on);

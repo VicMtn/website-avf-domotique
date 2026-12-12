@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { demo, type LightLevel, type Sound } from "@/content/demo";
+import { demo, type Sound } from "@/content/demo";
 
 /**
  * Séjour dessiné au trait (viewBox 640×400) : baie vitrée et ombrages, spots, télé,
  * barre de son, haut-parleurs et canapé. Il suit l'état transmis par la section.
  */
 const props = defineProps<{
-  light: LightLevel;
+  /** Intensité de 0 à 100 */
+  light: number;
   shade: number;
   smooth: boolean;
   sound: Sound;
@@ -22,7 +23,8 @@ const SHADE_TRAVEL = 252;
 const slats = Array.from({ length: 22 }, (_, i) => 80 + i * 12);
 const spots = [336, 454, 572];
 const speakers = [380, 570];
-const lightOpacity = ["opacity-0", "opacity-100", "opacity-50"];
+/** Faisceaux des spots : invisibles éteints, de plus en plus nets avec l'intensité */
+const beams = computed(() => (props.light === 0 ? 0 : 0.3 + (0.7 * props.light) / 100));
 const waves = [
   "M373 252q-6 10 0 20",
   "M364 246q-10 16 0 32",
@@ -70,7 +72,7 @@ const playing = computed(() => props.sound !== "off");
 
     <g class="room-depth" :data-film="film">
       <!-- Faisceaux des spots -->
-      <g class="transition-opacity duration-300 ease-(--ease-standard)" :class="lightOpacity[light]" stroke="none">
+      <g class="transition-opacity duration-300 ease-(--ease-standard)" :style="{ opacity: beams }" stroke="none">
         <path
           v-for="x in spots"
           :key="x"
