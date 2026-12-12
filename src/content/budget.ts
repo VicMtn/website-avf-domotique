@@ -13,8 +13,11 @@ export interface PriceRange {
   title: string;
   /** Technique Loxone et situation type */
   context: string;
-  from: string;
-  to: string;
+  /** Prix par m² de surface habitable, TTC */
+  from: number;
+  to: number;
+  /** Surface de l'exemple chiffré affiché sous la fourchette */
+  exampleArea: number;
   includes: string[];
 }
 
@@ -22,8 +25,9 @@ export const ranges: PriceRange[] = [
   {
     title: "Rénovation simple",
     context: "Loxone Air, sans ouvrir les murs. Appartement ou villa habitée.",
-    from: "8’000",
-    to: "20’000",
+    from: 80,
+    to: 150,
+    exampleArea: 120,
     includes: [
       "Boîtier central et modules sans fil",
       "Éclairage et ombrages des pièces de vie",
@@ -32,9 +36,10 @@ export const ranges: PriceRange[] = [
   },
   {
     title: "Installation neuve complète",
-    context: "Loxone Tree, câblé pendant le chantier. Villa de 150 à 250 m².",
-    from: "35’000",
-    to: "80’000",
+    context: "Loxone Tree, câblé pendant le chantier. Maison ou villa.",
+    from: 250,
+    to: 350,
+    exampleArea: 200,
     includes: [
       "Éclairage, ombrages, climat par pièce, énergie et sécurité",
       "Étude avec l'architecte, tableau électrique et câblage",
@@ -44,8 +49,17 @@ export const ranges: PriceRange[] = [
 ];
 
 export const currency = "CHF";
+
+/** Montant au format suisse : 18’000 */
+export const chf = (n: number) => n.toLocaleString("de-CH").replace(/['’]/g, "\u2019");
+
+/** « Pour 120 m², environ CHF 9’600 à 18’000. » */
+export const example = (r: PriceRange) =>
+  `Pour ${r.exampleArea}\u00a0m², environ ${currency}\u00a0${chf(r.from * r.exampleArea)} à ${chf(r.to * r.exampleArea)}.`;
+
+export const perArea = "par m²";
 export const rangeNote =
-  "Montants indicatifs, TVA comprise : matériel, étude, pose et programmation. Le montant exact figure dans l'offre détaillée que vous recevez après la visite gratuite.";
+  "Prix indicatifs par m² de surface habitable, TVA comprise\u00a0: matériel, étude, pose et programmation. Comme Loxone, nous raisonnons au m²\u00a0: la surface et le niveau d'équipement font le prix. Le montant exact figure dans l'offre détaillée que vous recevez après la visite gratuite.";
 
 export const driversTitle = "Ce qui fait varier une offre";
 
@@ -69,4 +83,4 @@ export const drivers = [
 ];
 
 /** Pour les données structurées (schema.org priceRange) */
-export const priceRangeSummary = `${currency} ${ranges[0]!.from} – ${ranges[ranges.length - 1]!.to}`;
+export const priceRangeSummary = `${currency} ${ranges[0]!.from} – ${ranges[ranges.length - 1]!.to} ${perArea}`;

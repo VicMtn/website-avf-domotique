@@ -8,9 +8,9 @@ export const site = {
   name: "AVF Domotique",
   legalName: "AVF Domotique Sàrl",
   url: "https://avf-domotique.ch",
-  tagline: "Installateur Loxone en Suisse romande · Vaud, Valais, Genève",
+  tagline: "Partenaire Loxone en Suisse romande · Vaud, Valais, Genève",
   description:
-    "AVF conçoit et installe votre domotique Loxone : éclairage, ombrages, chauffage et énergie réglés automatiquement. Plus de confort, moins d'énergie gaspillée. Visite gratuite.",
+    "Partenaire Loxone en Suisse romande, AVF conçoit et installe votre domotique : éclairage, ombrages, chauffage et énergie réglés automatiquement. Plus de confort, moins d'énergie gaspillée. Visite gratuite.",
   /** Phrase d'accroche des aperçus de partage (Open Graph) */
   shareTitle: "AVF Domotique · Une maison qui règle seule la lumière, le chauffage et les ombrages",
 
@@ -62,7 +62,7 @@ export const cta = { label: "Réserver ma visite gratuite", short: "Réserver ma
 /** Pied de page : signature et plan du site complet (la barre de navigation n'en montre que 5) */
 export const footer = {
   signature: ["Votre maison.", "Notre expertise."],
-  descriptor: "Installateur Loxone indépendant",
+  descriptor: "Partenaire Loxone en Suisse romande",
   sitemapTitle: "Le site",
   sitemap: [
     { label: "La démonstration", to: "/#demo" },

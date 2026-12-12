@@ -2,9 +2,9 @@
 
 export const loxone = {
   head: {
-    eyebrow: "Le système",
+    eyebrow: "Partenaire Loxone",
     title: "Le système que nous installons : Loxone.",
-    lead: "Loxone est un fabricant autrichien d'automatisation du bâtiment. Un seul système relie l'éclairage, les ombrages, le chauffage, l'énergie et la sécurité.",
+    lead: "Loxone est un fabricant autrichien d'automatisation du bâtiment. Un seul système relie l'éclairage, les ombrages, le chauffage, l'énergie et la sécurité. Partenaires Loxone, nous le concevons, l'installons et l'entretenons chez vous.",
   },
   stepsTitle: "Comment ça marche",
   steps: [

@@ -1,4 +1,4 @@
-import { currency, ranges } from "./budget";
+import { currency, perArea, ranges } from "./budget";
 
 export interface Faq {
   q: string;
@@ -18,7 +18,7 @@ const [renovation, newBuild] = ranges;
 export const faq: Faq[] = [
   {
     q: "Combien coûte une installation ?",
-    a: `Cela dépend de la taille du bâtiment et des fonctions choisies. À titre indicatif, comptez ${currency} ${renovation!.from} à ${renovation!.to} pour une rénovation simple et ${currency} ${newBuild!.from} à ${newBuild!.to} pour une installation neuve complète. Après la visite, vous recevez une offre détaillée, gratuite et sans engagement.`,
+    a: `Comme chez Loxone, le prix se calcule au m² et dépend des fonctions choisies. À titre indicatif, comptez ${currency} ${renovation!.from} à ${renovation!.to} ${perArea} pour une rénovation simple et ${currency} ${newBuild!.from} à ${newBuild!.to} ${perArea} pour une installation neuve complète. Après la visite, vous recevez une offre détaillée, gratuite et sans engagement.`,
   },
   {
     q: "Combien puis-je économiser ?",

@@ -67,8 +67,8 @@ usePageMeta({
       <h2>Marques</h2>
       <p>
         Loxone, Miniserver, Loxone Tree, Loxone Air et Touch Pure Flex sont des marques de Loxone Electronics GmbH.
-        {{ site.name }} est une entreprise indépendante qui installe des systèmes Loxone ; ce site n'est pas édité par
-        Loxone.
+        {{ site.name }} est une entreprise indépendante, partenaire Loxone : elle conçoit, installe et entretient des
+        systèmes Loxone. Ce site est édité par {{ site.legalName }}, pas par Loxone.
       </p>
 
       <h2>Responsabilité</h2>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import { budgetHead, currency, drivers, driversTitle, rangeNote, ranges } from "@/content/budget";
+import { budgetHead, currency, drivers, driversTitle, example, perArea, rangeNote, ranges } from "@/content/budget";
 import { cta } from "@/content/site";
 </script>
 
@@ -26,12 +26,16 @@ import { cta } from "@/content/site";
             <h3 class="text-title">{{ r.title }}</h3>
             <p class="text-sm text-muted">{{ r.context }}</p>
           </div>
-          <p class="flex flex-wrap items-baseline gap-x-3 border-y border-rule py-5">
-            <span class="text-sm font-medium text-muted">{{ currency }}</span>
-            <span class="text-display-s font-light tracking-[-0.03em] tabular-nums">
-              {{ r.from }}<span class="text-muted"> – </span>{{ r.to }}
-            </span>
-          </p>
+          <div class="grid gap-2 border-y border-rule py-5">
+            <p class="flex flex-wrap items-baseline gap-x-3">
+              <span class="text-sm font-medium text-muted">{{ currency }}</span>
+              <span class="text-display-s font-light tracking-[-0.03em] tabular-nums">
+                {{ r.from }}<span class="text-muted"> – </span>{{ r.to }}
+              </span>
+              <span class="text-lead text-muted">{{ perArea }}</span>
+            </p>
+            <p class="text-sm text-ink-2 tabular-nums">{{ example(r) }}</p>
+          </div>
           <ul class="grid gap-2 text-ink-2">
             <li v-for="item in r.includes" :key="item" class="flex gap-3">
               <span class="mt-[0.6em] size-1.5 flex-none rounded-full bg-accent" aria-hidden="true" />

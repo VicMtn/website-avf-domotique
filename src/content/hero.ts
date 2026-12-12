@@ -2,7 +2,7 @@
 export const hero = {
   /** Une ligne par entrée : coupures voulues sur grand écran */
   titleLines: ["Une maison qui règle seule", "la lumière, le chauffage", "et les ombrages."],
-  lead: "AVF conçoit et installe votre domotique Loxone, de la première visite à l'entretien. Plus de confort, moins d'énergie gaspillée.",
+  lead: "Partenaire Loxone, AVF conçoit et installe votre domotique, de la première visite à l'entretien. Plus de confort, moins d'énergie gaspillée.",
   reassurance: "Visite gratuite et sans engagement. Vaud, Valais, Genève.",
   secondaryAction: { label: "Voir la maison réagir", to: "/#demo" },
   video: {
