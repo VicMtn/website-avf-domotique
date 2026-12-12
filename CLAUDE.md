@@ -44,7 +44,7 @@ Site vitrine d'AVF Domotique Sàrl (Etoy, VD), installateur Loxone. Stack, comma
 | Rénovation simple           | **CHF 8'000 – 20'000**  | Loxone Air, éclairage + ombrages, appartement ou villa habitée |
 | Installation neuve complète | **CHF 35'000 – 80'000** | Loxone Tree, villa 150-250 m², les domaines principaux         |
 
-Base : packs matériel Loxone CH de 4'700 à 15'800 CHF TTC et règle de ~200-250 CHF/m² pour un équipement complet (matériel seul, hors étude, pose et programmation). **Chiffres indicatifs à faire valider par AVF.**
+Base : packs matériel Loxone CH de 4'700 à 15'800 CHF TTC et règle de ~200-250 CHF/m² pour un équipement complet (matériel seul, hors étude, pose et programmation). **Chiffres indicatifs à faire valider par AVF.** Contenu dans `src/content/budget.ts`. Page Loxone « Combien coûte une maison intelligente ? » (https://www.loxone.com/frfr/smart-home/combien-coute-une-maison-intelligente/) : source d'inspiration demandée, non lue (accès automatisé refusé). Coller son texte pour reprendre ses sous-titres et reformulations.
 
 ### Pages légales
 

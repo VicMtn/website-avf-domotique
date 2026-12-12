@@ -51,7 +51,7 @@ export const nav: NavItem[] = [
   { label: "Démo", to: "/#demo" },
   { label: "Fonctions", to: "/#solutions" },
   { label: "Loxone", to: "/#loxone" },
-  { label: "Équipe", to: "/#equipe" },
+  { label: "Prix", to: "/#budget" },
   { label: "Questions", to: "/#faq" },
 ];
 

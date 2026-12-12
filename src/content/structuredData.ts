@@ -1,4 +1,5 @@
 import { faq } from "./faq";
+import { priceRangeSummary } from "./budget";
 import { site } from "./site";
 
 /** Une valeur entre crochets n'est pas encore renseignée : on ne la publie pas */
@@ -16,6 +17,7 @@ export const localBusiness = {
   email: site.email,
   telephone: site.phone ?? undefined,
   image: `${site.url}/og-image.jpg`,
+  priceRange: priceRangeSummary,
   address: {
     "@type": "PostalAddress",
     streetAddress: filled(site.address.street),
