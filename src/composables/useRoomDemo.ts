@@ -28,7 +28,7 @@ const fill = (text: string, n: number) => text.replace("{n}", String(n));
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** État et commandes de la démo : touches, ombrages (appui, maintien, curseur, clavier) et mode Auto */
+/** État et commandes de la démo : touches, ombrages (appui bref ou maintenu sur les flèches) et mode Auto */
 export function useRoomDemo() {
   const light = ref<LightLevel>(initialRoom.light);
   const shade = ref(initialRoom.shade);
@@ -210,24 +210,6 @@ export function useRoomDemo() {
     }
   }
 
-  /** Curseur glissé ou touché : position directe */
-  function setShade(pct: number) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    if (!adjusting.value) touchShades();
-    adjusting.value = true;
-    shade.value = clamp(pct);
-    flashPosition();
-  }
-
-  /** Curseur au clavier : pas de 5 %, 20 % ou butée */
-  function nudgeShade(delta: number) {
-    stopShade();
-    touchShades();
-    shade.value = clamp(Math.round(shade.value) + delta);
-    flashPosition();
-  }
-
   /** Texte de la zone d'annonce, lu par les lecteurs d'écran */
   const message = computed<{ head?: string; text: string; aside?: string }>(() => {
     const m = moment.value;
@@ -275,7 +257,5 @@ export function useRoomDemo() {
     holdShade,
     releaseShade,
     travelShade,
-    setShade,
-    nudgeShade,
   };
 }

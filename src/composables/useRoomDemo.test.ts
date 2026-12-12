@@ -77,16 +77,14 @@ describe("useRoomDemo", () => {
     expect(api.message.value.text.startsWith(demo.messages.takeOver)).toBe(true);
   });
 
-  it("règle les ombrages au clavier, bornés entre 0 et 100", () => {
+  it("annonce la position des ombrages", () => {
     const { api } = setup();
-    api.nudgeShade(20);
-    expect(api.shadePct.value).toBe(20);
-    expect(api.shadeLabel.value).toBe(demo.shadeStates.partial.replace("{n}", "20"));
-    api.nudgeShade(100);
-    expect(api.shadePct.value).toBe(100);
+    api.travelShade(1);
+    expect(api.shadeLabel.value).toBe(demo.shadeStates.closed);
     expect(api.message.value.text).toBe(demo.messages.shadesClosed);
-    api.nudgeShade(-100);
-    expect(api.shadePct.value).toBe(0);
+    api.travelShade(-1);
+    expect(api.shadeLabel.value).toBe(demo.shadeStates.open);
+    expect(api.message.value.text).toBe(demo.messages.shadesOpen);
   });
 
   it("envoie les ombrages en butée d'un appui (mouvement réduit : instantané)", () => {

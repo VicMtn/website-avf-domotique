@@ -3,7 +3,7 @@ import { computed } from "vue";
 import GlassPad from "@/components/demo/GlassPad.vue";
 import RoomScene from "@/components/demo/RoomScene.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import { demo } from "@/content/demo";
+import { demo, type KeyId } from "@/content/demo";
 import { useRoomDemo } from "@/composables/useRoomDemo";
 
 const room = useRoomDemo();
@@ -12,7 +12,17 @@ const { light, shade, shadeLabel, sound, tv, film, scenario, moment, last, press
 
 /** Fond de la pièce : pénombre lumière éteinte, blanc en lumière vive, chaud en lumière tamisée */
 const roomTone = ["bg-base-300", "bg-base-100", "bg-[color-mix(in_oklab,var(--color-glow)_16%,var(--color-base-100))]"];
-const clock = computed(() => (moment.value ? `${moment.value.time} ${moment.value.short}` : null));
+const clock = computed(() => (moment.value ? moment.value.time : null));
+
+/** Fonctions actives, annoncées aux lecteurs d'écran par chaque touche */
+const pressed = computed<Record<KeyId, boolean>>(() => ({
+  lumiere: light.value > 0,
+  musique: sound.value === "music",
+  tele: tv.value,
+  auto: moment.value !== null,
+  cinema: scenario.value === "cinema",
+  nuit: scenario.value === "nuit",
+}));
 </script>
 
 <template>
@@ -69,23 +79,20 @@ const clock = computed(() => (moment.value ? `${moment.value.time} ${moment.valu
 
           <div class="order-3 grid gap-5">
             <GlassPad
-              class="max-lg:justify-self-center"
+              class="max-lg:justify-self-center lg:justify-self-start"
               :light="light"
               :shade="shade"
               :sound="sound"
               :tv="tv"
-              :scenario="scenario"
               :clock="clock"
               :last="last"
               :presses="presses"
               :show-position="showPosition"
-              :smooth="!adjusting"
+              :pressed="pressed"
               @press="room.press"
               @hold="room.holdShade"
               @release="room.releaseShade"
               @travel="room.travelShade"
-              @nudge="room.nudgeShade"
-              @set="room.setShade"
             />
             <!-- Annonce : ce que la maison vient de faire (lue par les lecteurs d'écran) -->
             <div class="grid min-h-44 content-start gap-1.5" :aria-live="adjusting ? 'off' : 'polite'">

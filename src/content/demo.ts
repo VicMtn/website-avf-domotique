@@ -17,6 +17,7 @@ export interface RoomState {
 
 export type KeyId = "lumiere" | "musique" | "tele" | "auto" | "cinema" | "nuit";
 export type Scenario = "cinema" | "nuit";
+export type Finish = "anthracite" | "or" | "blanc-velours" | "blanc-signal";
 
 export interface Moment {
   time: string;
@@ -57,11 +58,22 @@ export const demo = {
   name: "Un pavé de verre, gravé pour vous",
   text: "Vous choisissez les pictogrammes et ce que chacun commande : une lampe, la musique, un scénario.",
   hint: "Touchez Auto : la maison déroule sa journée toute seule. Ou prenez la main : un appui sur une flèche envoie les ombrages jusqu'au bout, le doigt maintenu les arrête où vous voulez.",
-  note: "Exemple de disposition. Chez Loxone, ce pavé s'appelle le Touch Pure Flex : verre trempé, jusqu'à douze touches, plus de deux cents pictogrammes au choix.",
-  padLabel: "Pavé de commande de démonstration",
+  note: "Illustration du Loxone Touch Pure Flex : verre trempé de 9 × 9 cm, pictogrammes gravés au laser et rétroéclairés, écran à matrice LED, trois LED d'état. Disposition, pictogrammes et textes au choix, jusqu'à douze touches.",
+  padLabel: "Pavé de commande de démonstration, inspiré du Loxone Touch Pure Flex",
+  /** Finitions proposées par Loxone pour la démo (le verre existe aussi en d'autres teintes) */
+  /** Les quatre teintes du verre proposées par Loxone */
+  finishes: [
+    { id: "anthracite", label: "Anthracite" },
+    { id: "or", label: "Or" },
+    { id: "blanc-velours", label: "Blanc velours" },
+    { id: "blanc-signal", label: "Blanc signal" },
+  ] satisfies { id: Finish; label: string }[],
+  finishLabel: "Finition du verre",
   sceneLabel:
     "Séjour dessiné : une baie vitrée et ses ombrages, un canapé, une télé, une barre de son et deux haut-parleurs. Il réagit aux touches du pavé.",
-  display: "21,5 °C",
+  /** Écran à matrice LED : température au repos, puis l'état de la touche touchée */
+  display: "21,5°",
+  matrix: { on: "ON", off: "OFF", film: "FILM", night: "NUIT", auto: "AUTO" },
   keys: [
     { id: "lumiere", label: "Lumière", name: "Lumière : changer d'ambiance" },
     { id: "musique", label: "Musique", name: "Musique : lancer ou arrêter" },
@@ -73,8 +85,6 @@ export const demo = {
   shades: {
     up: "Monter les ombrages. Un appui : jusqu'en haut. Doigt maintenu : ils s'arrêtent quand vous relâchez",
     down: "Descendre les ombrages. Un appui : jusqu'en bas. Doigt maintenu : ils s'arrêtent quand vous relâchez",
-    slider: "Position des ombrages",
-    value: "{n} % baissés",
   },
   moments: [
     {

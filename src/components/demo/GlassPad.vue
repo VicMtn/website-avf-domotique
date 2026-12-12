@@ -1,23 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, useTemplateRef, watch } from "vue";
-import { demo, keyIcons, type KeyId, type LightLevel, type Scenario, type Sound } from "@/content/demo";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { demo, keyIcons, type Finish, type KeyId, type LightLevel, type Sound } from "@/content/demo";
 
 /**
- * Pavé de verre (inspiré du Touch Pure Flex) : six touches gravées, écran à points,
- * flèches et curseur d'ombrages. Composant d'affichage : l'état vit dans useRoomDemo.
+ * Pavé dessiné d'après le Loxone Touch Pure Flex (page produit Loxone) :
+ * - carré de verre aux angles presque vifs, quatre teintes ;
+ * - pictogrammes rétroéclairés en grille de trois colonnes, chacun avec son petit texte ;
+ * - trois LED d'état, placées sous les touches dont elles montrent l'état ;
+ * - rangée du bas : flèche bas, écran à matrice LED, flèche haut (« commutation simple »).
+ * Composant d'affichage : l'état vit dans useRoomDemo.
  */
 const props = defineProps<{
   light: LightLevel;
-  shade: number;
   sound: Sound;
   tv: boolean;
-  scenario: Scenario | null;
+  shade: number;
   /** Heure affichée pendant le mode Auto */
   clock: string | null;
   last: KeyId | null;
   presses: number;
   showPosition: boolean;
-  smooth: boolean;
+  /** Fonction active, pour les lecteurs d'écran (aria-pressed) */
+  pressed: Record<KeyId, boolean>;
 }>();
 
 const emit = defineEmits<{
@@ -25,434 +29,327 @@ const emit = defineEmits<{
   hold: [dir: 1 | -1];
   release: [lifted: boolean];
   travel: [dir: 1 | -1];
-  nudge: [delta: number];
-  set: [pct: number];
 }>();
 
-const keysEl = useTemplateRef<HTMLElement>("keys");
+const finish = ref<Finish>("anthracite");
 
-const pressed = computed<Record<KeyId, boolean>>(() => ({
+/** Deux rangées de trois touches ; une LED d'état sous Lumière, Musique et Télé */
+const rows: KeyId[][] = [
+  ["lumiere", "musique", "tele"],
+  ["auto", "cinema", "nuit"],
+];
+const keyById = Object.fromEntries(demo.keys.map((k) => [k.id, k])) as Record<KeyId, (typeof demo.keys)[number]>;
+const ledOn = computed<Partial<Record<KeyId, boolean>>>(() => ({
   lumiere: props.light > 0,
-  musique: props.sound === "music",
+  musique: props.sound !== "off",
   tele: props.tv,
-  auto: props.clock !== null,
-  cinema: props.scenario === "cinema",
-  nuit: props.scenario === "nuit",
 }));
-const pct = computed(() => Math.round(props.shade));
-const screen = computed(() => (props.showPosition ? `${pct.value} %` : (props.clock ?? demo.display)));
-const valueText = computed(() => demo.shades.value.replace("{n}", String(pct.value)));
 
-// Halo bref sur la touche pressée, rejoué à chaque appui
+/** Ce que l'écran affiche brièvement après un appui : l'état de la fonction touchée */
+function stateOf(key: KeyId): string {
+  const m = demo.matrix;
+  switch (key) {
+    case "lumiere":
+      return ["OFF", "100%", "40%"][props.light]!;
+    case "musique":
+      return props.sound === "music" ? m.on : m.off;
+    case "tele":
+      return props.tv ? m.on : m.off;
+    case "cinema":
+      return m.film;
+    case "nuit":
+      return m.night;
+    case "auto":
+      return props.clock ? m.auto : m.off;
+  }
+}
+
+const flash = ref<string | null>(null);
+const glowing = ref<KeyId | null>(null);
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
 watch(
   () => props.presses,
-  async () => {
-    await nextTick();
-    const el = keysEl.value?.querySelector<HTMLElement>(`[data-key="${props.last}"]`);
-    if (!el) return;
-    el.classList.remove("pulse");
-    void el.offsetWidth;
-    el.classList.add("pulse");
+  () => {
+    const key = props.last;
+    if (!key) return;
+    flash.value = stateOf(key);
+    glowing.value = null;
+    requestAnimationFrame(() => (glowing.value = key));
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      flash.value = null;
+      glowing.value = null;
+    }, 1400);
   },
 );
+onBeforeUnmount(() => clearTimeout(flashTimer));
+
+const screen = computed(() => {
+  if (props.showPosition) return `${Math.round(props.shade)}%`;
+  return flash.value ?? props.clock ?? demo.display;
+});
 
 /** Clic sans pointeur (clavier : Entrée, Espace) : course complète */
 function onArrowClick(e: MouseEvent, dir: 1 | -1) {
   if (e.detail === 0) emit("travel", dir);
 }
-
-function onTrack(e: PointerEvent) {
-  const track = e.currentTarget as HTMLElement;
-  if (e.type === "pointerdown") track.setPointerCapture(e.pointerId);
-  if (!track.hasPointerCapture(e.pointerId)) return;
-  const rail = (track.firstElementChild ?? track).getBoundingClientRect();
-  emit("set", ((e.clientY - rail.top) / rail.height) * 100);
-}
-
-const steps: Record<string, number> = {
-  ArrowDown: 5,
-  ArrowRight: 5,
-  ArrowUp: -5,
-  ArrowLeft: -5,
-  PageDown: 20,
-  PageUp: -20,
-  End: 100,
-  Home: -100,
-};
-function onTrackKey(e: KeyboardEvent) {
-  const delta = steps[e.key];
-  if (delta === undefined) return;
-  e.preventDefault();
-  emit("nudge", delta);
-}
+const arrowPath = (dir: 1 | -1) => (dir < 0 ? "M6 14.5l6-6 6 6" : "M6 9.5l6 6 6-6");
 </script>
 
 <template>
-  <div class="glass-pad" role="group" :aria-label="demo.padLabel" :data-smooth="smooth">
-    <p class="pad-screen" aria-hidden="true">
-      <span class="flex gap-2">
-        <i class="pad-led" :data-lit="light > 0" />
-        <i class="pad-led" :data-lit="sound !== 'off'" />
-        <i class="pad-led" :data-lit="tv" />
-      </span>
-      <span class="pad-matrix" :data-live="showPosition || clock !== null">{{ screen }}</span>
-    </p>
+  <div class="grid justify-items-center gap-4">
+    <div class="glass" :data-finish="finish" role="group" :aria-label="demo.padLabel">
+      <template v-for="row in rows" :key="row.join()">
+        <button
+          v-for="id in row"
+          :key="id"
+          type="button"
+          class="touch"
+          :class="{ glow: glowing === id }"
+          :aria-label="keyById[id].name"
+          :aria-pressed="pressed[id]"
+          @click="emit('press', id)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="keyIcons[id]" /></svg>
+          <span class="label" aria-hidden="true">{{ keyById[id].label }}</span>
+          <i v-if="id in ledOn" class="led" :data-lit="ledOn[id]" aria-hidden="true" />
+        </button>
+      </template>
 
-    <div class="pad-body">
-      <div ref="keys" class="pad-keys">
-        <button
-          v-for="k in demo.keys"
-          :key="k.id"
-          type="button"
-          class="pad-key"
-          :data-key="k.id"
-          :aria-label="k.name"
-          :aria-pressed="pressed[k.id]"
-          @click="emit('press', k.id)"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path :d="keyIcons[k.id]" />
-          </svg>
-          <span aria-hidden="true">{{ k.label }}</span>
-        </button>
-      </div>
+      <!-- Rangée du bas : flèche bas · écran à matrice LED · flèche haut -->
+      <button
+        v-for="dir in [1, -1] as const"
+        :key="dir"
+        type="button"
+        class="touch arrow"
+        :class="dir > 0 ? 'col-start-1' : 'col-start-3'"
+        :aria-label="dir < 0 ? demo.shades.up : demo.shades.down"
+        @pointerdown.prevent="emit('hold', dir)"
+        @pointerup="emit('release', true)"
+        @pointerleave="emit('release', false)"
+        @pointercancel="emit('release', false)"
+        @contextmenu.prevent
+        @click="onArrowClick($event, dir)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="arrowPath(dir)" /></svg>
+      </button>
+      <p class="matrix" aria-hidden="true">{{ screen }}</p>
+    </div>
 
-      <div class="pad-shades">
-        <button
-          type="button"
-          class="pad-arrow"
-          :aria-label="demo.shades.up"
-          @pointerdown.prevent="emit('hold', -1)"
-          @pointerup="emit('release', true)"
-          @pointerleave="emit('release', false)"
-          @pointercancel="emit('release', false)"
-          @contextmenu.prevent
-          @click="onArrowClick($event, -1)"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 14.5l6-6 6 6" />
-          </svg>
-        </button>
-        <div
-          class="pad-track"
-          role="slider"
-          tabindex="0"
-          aria-orientation="vertical"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          :aria-valuenow="pct"
-          :aria-valuetext="valueText"
-          :aria-label="demo.shades.slider"
-          @pointerdown.prevent="onTrack"
-          @pointermove="onTrack"
-          @pointerup="emit('release', false)"
-          @pointercancel="emit('release', false)"
-          @keydown="onTrackKey"
-        >
-          <span class="pad-rail">
-            <i class="pad-level" :style="{ height: `${shade}%` }" />
-            <i class="pad-thumb" :style="{ top: `${shade}%` }" />
-          </span>
-        </div>
-        <button
-          type="button"
-          class="pad-arrow"
-          :aria-label="demo.shades.down"
-          @pointerdown.prevent="emit('hold', 1)"
-          @pointerup="emit('release', true)"
-          @pointerleave="emit('release', false)"
-          @pointercancel="emit('release', false)"
-          @contextmenu.prevent
-          @click="onArrowClick($event, 1)"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 9.5l6 6 6-6" />
-          </svg>
-        </button>
-      </div>
+    <!-- Teinte du verre -->
+    <div
+      class="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 text-sm text-muted"
+      role="radiogroup"
+      :aria-label="demo.finishLabel"
+    >
+      <button
+        v-for="f in demo.finishes"
+        :key="f.id"
+        type="button"
+        role="radio"
+        class="flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors hover:text-base-content"
+        :class="finish === f.id ? 'text-base-content' : ''"
+        :aria-checked="finish === f.id"
+        @click="finish = f.id"
+      >
+        <span
+          class="swatch size-4 rounded-full"
+          :data-finish="f.id"
+          :class="finish === f.id ? 'ring-2 ring-base-content ring-offset-2 ring-offset-base-200' : ''"
+          aria-hidden="true"
+        />
+        {{ f.label }}
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Verre trempé : dégradé froid, reflet oblique, relief par ombres empilées */
-.glass-pad {
-  --pad-ink: #66707e;
-  --pad-ink-near: #364050;
-  --pad-lit: var(--color-amber-deep);
-  --pad-glow: rgb(243 183 99 / 0.95);
-  --pad-groove: rgb(12 21 36 / 0.11);
-  --pad-ridge: rgb(255 255 255 / 0.95);
+/* Verre trempé satiné 90 × 90 mm, angles presque vifs ; teinte par data-finish */
+.glass {
+  --glass: linear-gradient(155deg, #2f3236 0%, #26292d 55%, #1e2023 100%);
+  --edge: #15171a;
+  --icon: rgb(255 255 255 / 0.92);
+  --icon-shadow: 0 0 6px rgb(255 255 255 / 0.25);
+  --label: rgb(255 255 255 / 0.62);
+  --dot-off: rgb(255 255 255 / 0.1);
+  --dot-on: #fff;
+  --sheen: 0.1;
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: 2.75rem minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-items: center;
   aspect-ratio: 1;
-  width: min(100%, 20rem);
-  padding: 0.625rem;
-  color: var(--pad-ink);
+  width: min(100%, 19rem);
+  padding: 9% 8% 8%;
   user-select: none;
   -webkit-touch-callout: none;
-  background: linear-gradient(165deg, #fff 0%, #f8fafb 46%, #edf0f4 100%);
-  border: 1px solid #cbd2da;
-  border-radius: 1.25rem;
+  background: var(--glass);
+  border-radius: 0.3rem;
   box-shadow:
-    inset 0 1px #fff,
-    inset 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 -3px 2px rgb(12 21 36 / 0.04),
-    0 1px #e4e8ed,
-    0 2px #d3d9e0,
-    0 3px #c6cdd6,
-    0 5px 6px rgb(12 21 36 / 0.07),
-    0 12px 18px rgb(12 21 36 / 0.08),
-    0 26px 40px rgb(12 21 36 / 0.09),
-    0 48px 72px rgb(12 21 36 / 0.05);
+    0 0 0 1px var(--edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 3px rgb(12 21 36 / 0.18),
+    0 14px 28px rgb(12 21 36 / 0.16),
+    0 34px 60px rgb(12 21 36 / 0.12);
 }
-.glass-pad::before {
+.glass[data-finish="or"] {
+  --glass: linear-gradient(155deg, #dcc49a 0%, #cfb284 55%, #c2a273 100%);
+  --edge: #b2925f;
+  --icon: #fffdf8;
+  --icon-shadow: 0 0 0.8px rgb(92 64 20 / 0.9);
+  --label: rgb(255 253 248 / 0.9);
+  --dot-off: rgb(255 255 255 / 0.2);
+  --sheen: 0.35;
+}
+.glass[data-finish="blanc-velours"] {
+  --glass: linear-gradient(155deg, #e6e9e6 0%, #dcdfdc 55%, #d2d6d3 100%);
+  --edge: #c3c8c5;
+  --icon: #fff;
+  --icon-shadow: 0 0 0.8px rgb(40 48 56 / 0.85);
+  --label: #fff;
+  --dot-off: rgb(255 255 255 / 0.45);
+  --sheen: 0.45;
+}
+.glass[data-finish="blanc-signal"] {
+  --glass: linear-gradient(155deg, #fbfbfb 0%, #f3f4f4 55%, #e9ebec 100%);
+  --edge: #d6dadd;
+  --icon: #fff;
+  --icon-shadow: 0 0 0.8px rgb(40 48 56 / 0.95);
+  --label: #fff;
+  --dot-off: rgb(12 21 36 / 0.06);
+  --sheen: 0.6;
+}
+/* Reflet du verre */
+.glass::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(118deg, transparent 0 34%, rgb(255 255 255 / 0.9) 45%, transparent 58%);
-}
-.glass-pad > * {
-  position: relative;
-  z-index: 1;
+  background: linear-gradient(125deg, transparent 0 40%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
+  opacity: var(--sheen);
 }
 
-/* Écran : trois voyants et un afficheur à points */
-.pad-screen {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 0.75rem;
+/* Touche : pictogramme rétroéclairé, petit texte dessous, éventuelle LED d'état */
+.touch {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3rem;
+  height: 100%;
+  border-radius: 0.5rem;
+  color: var(--icon);
+  cursor: pointer;
 }
-.pad-led {
-  width: 0.3125rem;
-  height: 0.3125rem;
+.touch svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(var(--icon-shadow)) drop-shadow(var(--icon-shadow));
+  transition: filter 0.25s var(--ease-standard);
+}
+.label {
+  color: var(--label);
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: var(--icon-shadow), var(--icon-shadow);
+}
+.led {
+  position: absolute;
+  bottom: 6%;
+  width: 0.25rem;
+  height: 0.25rem;
   border-radius: 50%;
-  background: var(--pad-groove);
-  box-shadow:
-    inset 0 1px 1px rgb(12 21 36 / 0.25),
-    0 1px 0 var(--pad-ridge);
+  background: var(--dot-off);
   transition:
     background-color 0.25s var(--ease-standard),
     box-shadow 0.25s var(--ease-standard);
 }
-.pad-led[data-lit="true"] {
-  background: var(--color-glow);
+.led[data-lit="true"] {
+  background: var(--dot-on);
+  box-shadow: 0 0 5px rgb(255 255 255 / 0.9);
+}
+.glass:is([data-finish="blanc-signal"], [data-finish="blanc-velours"]) .led[data-lit="true"] {
   box-shadow:
-    0 0 6px var(--pad-glow),
-    0 0 1px var(--pad-lit);
+    0 0 4px rgb(255 255 255 / 0.9),
+    0 0 0 0.5px rgb(12 21 36 / 0.3);
 }
-.pad-matrix {
-  color: var(--color-ink-2);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  mask-image: radial-gradient(circle, #000 0 0.8px, transparent 1px);
-  mask-size: 2px 2px;
-  transition: color 0.2s var(--ease-standard);
+.touch:focus-visible {
+  outline: 2px solid var(--icon);
+  outline-offset: -2px;
 }
-.pad-matrix[data-live="true"] {
-  color: var(--pad-lit);
+.arrow {
+  touch-action: none;
 }
-
-/* Corps : touches à gauche, ombrages à droite, séparés par des rainures */
-.pad-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.25rem;
-  background: linear-gradient(var(--pad-groove) 0 1px, var(--pad-ridge) 1px 2px) top / 100% 2px no-repeat;
+.arrow svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
-.pad-keys {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-}
-.pad-keys::before {
-  content: "";
-  position: absolute;
-  inset: 50% 0.75rem auto;
-  height: 2px;
-  background: linear-gradient(var(--pad-groove) 0 1px, var(--pad-ridge) 1px 2px);
-}
-.pad-shades {
-  position: relative;
-  display: grid;
-  grid-template-rows: 2.75rem minmax(0, 1fr) 2.75rem;
-  justify-items: center;
-}
-.pad-shades::before {
-  content: "";
-  position: absolute;
-  inset: 0.75rem auto 0.75rem 0;
-  width: 2px;
-  background: linear-gradient(90deg, var(--pad-groove) 0 1px, var(--pad-ridge) 1px 2px);
-}
-
-/* Touches gravées : s'éclairent d'ambre quand leur fonction est active */
-.pad-key,
-.pad-arrow {
-  position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.5rem;
-  overflow: hidden;
-  border-radius: 0.75rem;
-  color: var(--pad-ink);
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 0 var(--pad-ridge);
-  cursor: pointer;
-  transition:
-    color 0.25s var(--ease-standard),
-    text-shadow 0.25s var(--ease-standard);
-}
-.pad-key svg,
-.pad-arrow svg {
-  width: 1.625rem;
-  height: 1.625rem;
-  filter: drop-shadow(0 0.75px 0 var(--pad-ridge)) drop-shadow(0 -0.5px 0.25px rgb(12 21 36 / 0.32));
-  transition: filter 0.25s var(--ease-standard);
-}
-.glass-pad:hover :is(.pad-key, .pad-arrow),
-.glass-pad:focus-within :is(.pad-key, .pad-arrow) {
-  color: var(--pad-ink-near);
-}
-.glass-pad .pad-key[aria-pressed="true"],
-.glass-pad .pad-arrow:active {
-  color: var(--pad-lit);
-  text-shadow:
-    0 0 9px var(--pad-glow),
-    0 1px 0 var(--pad-ridge);
-}
-.pad-key[aria-pressed="true"] svg,
-.pad-arrow:active svg {
-  filter: drop-shadow(0 0 5px var(--pad-glow)) drop-shadow(0 0 1.5px var(--pad-glow));
-}
-.pad-key::before,
-.pad-key::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-}
-.pad-key::before {
-  background: radial-gradient(circle closest-side at 50% 42%, rgb(243 183 99 / 0.34), transparent);
-  transition: opacity 0.25s var(--ease-standard);
-}
-.pad-key[aria-pressed="true"]::before {
-  opacity: 1;
-}
-.pad-key::after {
-  background: radial-gradient(circle closest-side at 50% 45%, rgb(243 183 99 / 0.55), transparent);
-}
-.pad-key:focus-visible,
-.pad-arrow:focus-visible {
-  outline: 2px solid var(--pad-ink-near);
-  outline-offset: -3px;
+/* Rétroéclairage renforcé au toucher */
+.touch.glow svg,
+.arrow:active svg {
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.95)) drop-shadow(0 0 10px rgb(243 183 99 / 0.6));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pad-key.pulse::after {
-    animation: pad-bloom 0.48s var(--ease-standard);
+  .touch.glow::after {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.22), transparent);
+    animation: backlight 1.4s var(--ease-standard) forwards;
   }
 }
-@keyframes pad-bloom {
-  from {
-    opacity: 1;
-    transform: scale(0.6);
-  }
+@keyframes backlight {
   to {
     opacity: 0;
-    transform: scale(1.3);
   }
 }
 
-/* Ombrages : flèches et curseur vertical */
-.pad-arrow {
-  width: 100%;
-  touch-action: none;
+/* Écran à matrice LED : grands caractères à points, entre les deux flèches */
+.matrix {
+  grid-row: 3;
+  grid-column: 2;
+  justify-self: center;
+  color: var(--dot-on);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  mask-image: radial-gradient(circle, #000 0 1.1px, transparent 1.4px);
+  mask-size: 3px 3px;
+  filter: drop-shadow(var(--icon-shadow));
 }
-.pad-track {
-  position: relative;
-  width: 2.75rem;
-  cursor: ns-resize;
-  touch-action: none;
+.glass:is([data-finish="blanc-signal"], [data-finish="blanc-velours"], [data-finish="or"]) .matrix {
+  filter: drop-shadow(0 0 0.6px rgb(40 48 56 / 0.9)) drop-shadow(0 0 0.6px rgb(40 48 56 / 0.6));
 }
-.pad-track:focus-visible {
-  outline: none;
+
+/* Pastilles du choix de teinte */
+.swatch[data-finish="anthracite"] {
+  background: #2a2d31;
 }
-.pad-track:focus-visible .pad-thumb {
-  outline: 2px solid var(--pad-ink-near);
-  outline-offset: 2px;
+.swatch[data-finish="or"] {
+  background: #cfb284;
 }
-.pad-rail {
-  position: absolute;
-  inset: 0.625rem auto 0.625rem 50%;
-  width: 6px;
-  margin-left: -3px;
-  border-radius: 3px;
-  background: rgb(12 21 36 / 0.07);
-  box-shadow:
-    inset 0 1px 2px rgb(12 21 36 / 0.3),
-    0 1px 0 var(--pad-ridge);
+.swatch[data-finish="blanc-velours"] {
+  background: #dcdfdc;
+  box-shadow: inset 0 0 0 1px rgb(12 21 36 / 0.15);
 }
-.pad-level {
-  position: absolute;
-  inset: 0 0 auto;
-  border-radius: 3px;
-  background: linear-gradient(var(--color-glow), #e6a23f);
-  box-shadow: 0 0 6px rgb(243 183 99 / 0.7);
-}
-.pad-thumb {
-  position: absolute;
-  left: 50%;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: -0.625rem 0 0 -0.625rem;
-  border: 1px solid #c3cad3;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 0, #eceff3 72%);
-  box-shadow:
-    inset 0 1px #fff,
-    0 1px 2px rgb(12 21 36 / 0.3),
-    0 3px 6px rgb(12 21 36 / 0.14);
-}
-.glass-pad[data-smooth="true"] .pad-level {
-  transition: height 0.5s var(--ease-standard);
-}
-.glass-pad[data-smooth="true"] .pad-thumb {
-  transition: top 0.5s var(--ease-standard);
+.swatch[data-finish="blanc-signal"] {
+  background: #f7f8f8;
+  box-shadow: inset 0 0 0 1px rgb(12 21 36 / 0.15);
 }
 </style>
